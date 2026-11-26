@@ -61,7 +61,7 @@ together on 2026-11-19, before stage 3b, which ran on the merged code. All of it
 | Stage | What it adds | Status |
 | --- | --- | --- |
 | 0 | the code every later stage needs | implemented |
-| 1 | one target from many start postures | reports 023 and 024 written and reviewed; its open questions are deferred |
+| 1 | one target from many start postures | reports 023 and 024 written and reviewed; its open questions were closed as not needed |
 | 2 | several targets, named by a one-hot context | report 025 written and reviewed |
 | 3 | a periodic motion, and switching between it and reaching | 3a: reports 026 (the scripted take) and 027 (the take by hand) written and reviewed; 3b: report 028 written, awaiting review |
 | 4 | all tasks in one ESN | dropped on 2026-11-26, before it started |
@@ -104,7 +104,8 @@ forces, against an ESN of one take, and against one, three, six, and nine takes.
   by coming back in time, not by keeping to the take, they fail at larger pushes, and one
   of them starts with a jump.
 
-Open questions, deferred on 2026-11-18. Stages 2 and 3 do not wait for them:
+Open questions, deferred on 2026-11-18 and closed by the maintainer on 2026-11-26 as not
+needed. No further search is made, and no choice between the two reports' ESNs:
 
 1. Whether to search once more, with a pushed run scored by how far the hand is sent or
    by the following gain, and with the start's jump in the score.
