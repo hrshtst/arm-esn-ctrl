@@ -12,7 +12,7 @@ dropped, or added, and work outside the stages is normal. When that happens, the
 brought up to date afterwards; nothing waits for it. An agent that finds the request and
 this note apart follows the request and says so.
 
-Last updated: 2026-11-20.
+Last updated: 2026-11-26.
 
 ## What the stages have in common, so far
 
@@ -49,8 +49,8 @@ is written down before the run. The rest is a habit that the maintainer changes 
 
 ## The stages
 
-Stages 0 to 3 are a record of what was done. Stage 4 is the present thinking: a sentence
-or two, to be worked out, and changed, when it starts.
+Stages 0 to 3 are a record of what was done. Stage 4 was dropped on 2026-11-26, before it
+started; what was planned for it is kept below.
 
 **Stages 2 and 3 were worked on side by side,** each by its own session in its own git
 worktree and branch, made from `main`. Each searched its own ESN setting, as every stage
@@ -64,7 +64,7 @@ together on 2026-11-19, before stage 3b, which ran on the merged code. All of it
 | 1 | one target from many start postures | reports 023 and 024 written and reviewed; its open questions are deferred |
 | 2 | several targets, named by a one-hot context | report 025 written and reviewed |
 | 3 | a periodic motion, and switching between it and reaching | 3a: reports 026 (the scripted take) and 027 (the take by hand) written and reviewed; 3b: report 028 written, awaiting review |
-| 4 | all tasks in one ESN | not started |
+| 4 | all tasks in one ESN | dropped on 2026-11-26, before it started |
 
 ### Stage 0: the code
 
@@ -172,8 +172,12 @@ instead of by setting. Either changes the rule.
 
 ### Stage 4: all tasks in one ESN
 
-One ESN holds every task of stages 1 to 3, chosen by context. The report ends with a
-table of all claims of the study and their outcomes.
+The plan was: one ESN holds every task of stages 1 to 3, chosen by context. The report
+ends with a table of all claims of the study and their outcomes.
+
+The maintainer dropped this stage on 2026-11-26. Nothing of it was written or run: it has
+no experiment, no takes, and no report. The table of all claims is not made either; each
+stage's report states its own claims and their outcomes.
 
 ## Other work
 

@@ -17,8 +17,8 @@ time-indexed reference trajectory.
 > motion, on a two-link arm and, in 021 and 022, on a four-link arm. Reports 023 to 028
 > are the multi-task study on the two-link arm: one target from many starts, several
 > targets named by a context, a periodic motion, and a reach and a periodic motion in
-> one ESN. Its last part, all tasks in one ESN, is not started. [PLAN.md](PLAN.md) says
-> where that study stands.
+> one ESN. Its planned last part, all tasks in one ESN, was dropped.
+> [PLAN.md](PLAN.md) says where that study stands.
 
 ## Motivation
 
