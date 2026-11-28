@@ -12,7 +12,7 @@ dropped, or added, and work outside the stages is normal. When that happens, the
 brought up to date afterwards; nothing waits for it. An agent that finds the request and
 this note apart follows the request and says so.
 
-Last updated: 2026-11-26.
+Last updated: 2026-11-28.
 
 ## What the stages have in common, so far
 
@@ -63,7 +63,7 @@ together on 2026-11-19, before stage 3b, which ran on the merged code. All of it
 | 0 | the code every later stage needs | implemented |
 | 1 | one target from many start postures | reports 023 and 024 written and reviewed; its open questions were closed as not needed |
 | 2 | several targets, named by a one-hot context | report 025 written and reviewed |
-| 3 | a periodic motion, and switching between it and reaching | 3a: reports 026 (the scripted take) and 027 (the take by hand) written and reviewed; 3b: report 028 written, awaiting review |
+| 3 | a periodic motion, and switching between it and reaching | 3a: reports 026 (the scripted take) and 027 (the take by hand) written and reviewed; 3b: report 028 written and reviewed; whether to search 3b again is deferred |
 | 4 | all tasks in one ESN | dropped on 2026-11-26, before it started |
 
 ### Stage 0: the code
@@ -167,9 +167,10 @@ is applied.
   holds from 43 and 37 of 45 starts, so that claim fails. The search found no setting or
   reservoir that passes every run of both tasks.
 
-Open question, deferred on 2026-11-20: whether to search 3b again, past the fine grid's
-largest ridge and spectral radius, where its best settings sit, or choosing by ESN
-instead of by setting. Either changes the rule.
+Open question, deferred on 2026-11-20 and again on 2026-11-28, after the review of
+report 028: whether to search 3b again, past the fine grid's largest ridge and spectral
+radius, where its best settings sit, or choosing by ESN instead of by setting. Either
+changes the rule.
 
 ### Stage 4: all tasks in one ESN
 
