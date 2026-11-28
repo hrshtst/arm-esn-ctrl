@@ -190,3 +190,6 @@ it is.
   023, 025, 026, and 027, made by `presentations/many-starts/`, `three-targets/`,
   `periodic-motion-from-a-script/`, and `periodic-motion-by-hand/make_media.py` into the
   storage root. How they are made is in [CLAUDE.md](CLAUDE.md).
+- 2026-11-28: the same of report 028, made by
+  `presentations/reach-and-periodic-motion/make_media.py`. Its videos draw the target
+  and the ellipse together and write the context at each frame.
