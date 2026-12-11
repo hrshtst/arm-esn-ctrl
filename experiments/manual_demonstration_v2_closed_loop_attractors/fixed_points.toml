@@ -9,7 +9,7 @@
 [runs]
 # Step 3's run, which also gives the ESNs, the tracker, and the outcomes' measures. Set
 # when it has run.
-starts = ""
+starts = "results/manual_demonstration_v2_closed_loop_attractors/20261212-060433-starts"
 
 [analysis]
 distinct = 1e-6  # fixed points closer than this, the Euclidean distance of their reservoir states, are one
