@@ -1,0 +1,2 @@
+fixed_point,q1_deg,q2_deg,winding,hand_x_m,hand_y_m,residual,max_modulus,n_unstable,growth_per_s,time_constant_s,period_s,system_max_modulus,system_n_unstable,system_growth_per_s,system_time_constant_s,system_period_s,from_starts,from_ends,rest_ends
+0,56.811553329927335,102.92497807227096,0,-0.10154673703834804,0.5569723903227728,1.1102230246251565e-16,1.0049134906340698,2,0.4901458834956962,inf,4.480262483536097,1.0053802440090083,2,0.5365822201645443,inf,4.589018454613297,754,669,0

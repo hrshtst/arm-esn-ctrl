@@ -1,0 +1,50 @@
+# Step 5: the context moved in 20 equal steps along a straight line between two contexts,
+# held at each: S from reach to ellipse and back, T from A to B, from B to C, and from C
+# to A. At each step, the fixed point continued by Newton's method and its eigenvalues
+# with the arm, and the robot for 60 s from where the step before's run ended. Five
+# lines of 21 steps, each line in a process of its own. See README.md.
+#
+#   uv run python experiments/attractor_continuation.py experiments/manual_demonstration_v2_closed_loop_attractors/continuation.toml --workers 30
+
+[runs]
+# Step 1's run, which names step 3's run, and step 2's run, whose last states are on the
+# cycle. Set when they have run.
+fixed_points = "results/manual_demonstration_v2_closed_loop_attractors/20261212-081510-fixed_points"
+exponents = "results/manual_demonstration_v2_closed_loop_attractors/20261212-083218-exponents"
+
+[continuation]
+steps = 20       # equal steps from the first context to the second; the first context is held at step 0
+duration = 60.0  # s: each step's run on the robot
+
+# Each line: the ESN, the two contexts, and the target whose fixed point of step 1, under
+# the first context, the continuation starts from: the one whose hand is nearest it.
+
+[[line]]
+esn = "S"
+from = "reach"
+to = "ellipse"
+target = "reach"
+
+[[line]]
+esn = "S"
+from = "ellipse"
+to = "reach"
+target = "reach"
+
+[[line]]
+esn = "T"
+from = "A"
+to = "B"
+target = "A"
+
+[[line]]
+esn = "T"
+from = "B"
+to = "C"
+target = "B"
+
+[[line]]
+esn = "T"
+from = "C"
+to = "A"
+target = "C"

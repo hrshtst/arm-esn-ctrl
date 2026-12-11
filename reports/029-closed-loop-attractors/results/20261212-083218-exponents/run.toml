@@ -1,0 +1,6 @@
+config = "experiments/manual_demonstration_v2_closed_loop_attractors/exponents.toml"
+command = "experiments/attractor_exponents.py experiments/manual_demonstration_v2_closed_loop_attractors/exponents.toml --workers 30"
+started = 2026-12-12 08:32:18+09:00
+host = "delbosque"
+commit = "a49b15d295e6322716fe93fa02a8c0145d637c24"
+uncommitted_changes = false

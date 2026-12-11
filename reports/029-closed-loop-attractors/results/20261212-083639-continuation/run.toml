@@ -1,0 +1,6 @@
+config = "experiments/manual_demonstration_v2_closed_loop_attractors/continuation.toml"
+command = "experiments/attractor_continuation.py experiments/manual_demonstration_v2_closed_loop_attractors/continuation.toml --workers 30"
+started = 2026-12-12 08:36:39+09:00
+host = "delbosque"
+commit = "727890439e149cd2b237cbc205bd2d239a071967"
+uncommitted_changes = false

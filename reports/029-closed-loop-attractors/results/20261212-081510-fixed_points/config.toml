@@ -1,0 +1,15 @@
+# Step 1, and step 4's fixed points: for each of the seven pairs of an ESN and a context,
+# the fixed points of the ESN on its own, that context held, that Newton's method reaches
+# from the reservoir's states of step 3's runs, at the start of the task and at the end
+# of each run; at each, the eigenvalues of the closed loop, the arm at rest at its
+# posture, and of the ESN on its own. See README.md.
+#
+#   uv run python experiments/attractor_fixed_points.py experiments/manual_demonstration_v2_closed_loop_attractors/fixed_points.toml --workers 30
+
+[runs]
+# Step 3's run, which also gives the ESNs, the tracker, and the outcomes' measures. Set
+# when it has run.
+starts = "results/manual_demonstration_v2_closed_loop_attractors/20261212-060433-starts"
+
+[analysis]
+distinct = 1e-6  # fixed points closer than this, the Euclidean distance of their reservoir states, are one

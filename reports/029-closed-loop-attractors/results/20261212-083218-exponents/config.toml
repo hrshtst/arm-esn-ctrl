@@ -1,0 +1,41 @@
+# Step 2, and step 4's cycle: E, and S under the context ellipse, on the robot from report
+# 027's first start on the curve, the take's own start, for 10 s and then 20 taught
+# periods; over those periods, the ten largest Lyapunov exponents of the closed loop and
+# of the ESN on its own, along its own run from the same start. Its runs' last states,
+# on the cycle, start step 5's continuation from the context ellipse. See README.md.
+#
+#   uv run python experiments/attractor_exponents.py experiments/manual_demonstration_v2_closed_loop_attractors/exponents.toml --workers 30
+
+[[esn]]
+key = "E"
+label = "E, the ellipse taught by hand (report 027's ESN #1)"
+model = "results/manual_demonstration_v2_periodic/20261119-124535-esn1_lr0.055_sr1.05_is0.5_ridge10_seed1/esn.toml"
+
+[[esn]]
+key = "S"
+label = "S, the reach and the ellipse by context (report 028's ESN #1), context ellipse"
+model = "results/manual_demonstration_v2_reach_and_ellipse/20261119-222323-esn1_lr0.17_sr1.65_is0.22_ridge10_seed4/esn.toml"
+context = "ellipse"
+
+[tracker]
+# Step 3's tracker.
+laws = ["pd"]
+omegas = [20.0]
+dampings = [0.4]
+acceleration_filter = 0.02  # time constant of the low-pass filter on the reference acceleration (s)
+reference_velocity = true
+control_period = 0.01  # the torque is computed this often and held between (s); the simulation step is 2 ms
+gains_from = "results/demonstrations/20261008-170034-reach_manual_v2/demo_00_filtered.sklog.npz"
+
+[measure]
+settle = 10.0  # s from the start: the QR basis is carried along them but the exponents are not summed
+periods = 20   # taught periods over which they are measured
+
+[analysis]
+n_exponents = 10  # the largest exponents measured
+# Whether a run cycles, and the targets' rests, read as in step 3.
+rest_radius = 0.02
+rest_speed_dps = 0.5
+curve_tolerance = 0.02
+cycle_periods = 5
+cycle_turns = [4.0, 6.0]

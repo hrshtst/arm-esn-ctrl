@@ -1,0 +1,61 @@
+# Step 3: the four ESNs of the multi-task study on the robot, each of their contexts held,
+# from rest at 45 x 36 postures, every 10 deg, joint 1 from -270 to 170 deg and joint 2
+# from -180 to 170 deg, the arm held there through the ESN's 1 s warm-up, for 60 s:
+# 1,620 runs for each of the seven pairs of an ESN and a context, 11,340 in all. Its
+# runs' states seed step 1. See README.md.
+#
+#   uv run python experiments/attractor_starts.py experiments/manual_demonstration_v2_closed_loop_attractors/starts.toml --workers 30
+
+[[esn]]
+key = "R"
+label = "R, one target from many starts (report 023's ESN #1)"
+model = "results/manual_demonstration_v2_many_starts/20261118-003541-esn1_lr0.055_sr1.2_is1_ridge1_seed4/esn.toml"
+
+[[esn]]
+key = "T"
+label = "T, three targets by context (report 025's ESN #1)"
+model = "results/manual_demonstration_v2_targets/20261119-000048-esn1_lr0.17_sr1.05_is1_ridge10_seed1/esn.toml"
+
+[[esn]]
+key = "E"
+label = "E, the ellipse taught by hand (report 027's ESN #1)"
+model = "results/manual_demonstration_v2_periodic/20261119-124535-esn1_lr0.055_sr1.05_is0.5_ridge10_seed1/esn.toml"
+
+[[esn]]
+key = "S"
+label = "S, the reach and the ellipse by context (report 028's ESN #1)"
+model = "results/manual_demonstration_v2_reach_and_ellipse/20261119-222323-esn1_lr0.17_sr1.65_is0.22_ridge10_seed4/esn.toml"
+
+[tracker]
+# The consistent search's tracker (report 017), as reports 023 to 028 had it: joint PD at
+# omega = 20 rad/s and a damping ratio of 0.4, given the reference's velocity, its torque
+# computed every 10 ms and held between, its gains set where the take of reports 005 to
+# 020 ends.
+laws = ["pd"]
+omegas = [20.0]
+dampings = [0.4]
+acceleration_filter = 0.02  # time constant of the low-pass filter on the reference acceleration (s)
+reference_velocity = true
+control_period = 0.01  # the torque is computed this often and held between (s); the simulation step is 2 ms
+gains_from = "results/demonstrations/20261008-170034-reach_manual_v2/demo_00_filtered.sklog.npz"
+
+[grid]
+# Joint 1 spans -251 to 174 deg over all takes of the four ESNs: the grid covers both
+# windings of every taught posture.
+joint1_deg = [-270.0, 170.0]
+joint2_deg = [-180.0, 170.0]
+step_deg = 10.0
+
+[evaluation]
+duration = 60.0  # task (s), after the warm-up
+
+[analysis]
+# The outcomes of a run, read from the hand at its end, as in reports 023 to 028.
+rest_radius = 0.02     # m: a run rests at a target if its hand ends this close to it,
+rest_speed_dps = 0.5   # and its joints move slower than this over the last second, report 020's rest speed
+# It cycles if, over its last cycle_periods taught periods of the ellipse, the hand goes
+# around the curve's center cycle_turns turns, and the RMS of its distance from the
+# curve, the ellipse itself, is at most curve_tolerance (report 026's measure).
+curve_tolerance = 0.02    # m
+cycle_periods = 5
+cycle_turns = [4.0, 6.0]  # the least and the most
