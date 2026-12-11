@@ -24,6 +24,10 @@ experiments/
 ├── screen_esns.py
 ├── screen_against_robot.py
 ├── release_robot.py
+├── attractor_starts.py
+├── attractor_fixed_points.py
+├── attractor_exponents.py
+├── attractor_continuation.py
 ├── run_queue.sh                               # one runner on many configurations, as one job to pause
 ├── demonstrations/                            # one directory per experiment: README.md and configurations
 ├── single_demonstration_autonomous_reaching/
@@ -70,6 +74,7 @@ experiments/
 | [manual_demonstration_v2_targets](manual_demonstration_v2_targets/README.md) | several targets by context, the second stage of the multi-task study: one ESN of 800 neurons reaches three targets on v2's arm with no joint limits, the target named by a context in its input; searched as the first stage, by how many runs hold at the target their context names, then by how directly the hand goes; then tested from unseen starts with each context and with the context changed during a run, at rest and on the way | `import_demonstrations.py`, `sweep_robot_esn.py`, `autonomous_esn.py`, `robot_esn.py` | [025](../reports/025-three-targets-by-context/README.md) |
 | [manual_demonstration_v2_periodic](manual_demonstration_v2_periodic/README.md) | a periodic motion, the hand going around an ellipse without end, taught by one take made by a script and by one recorded by hand on v2's arm with no joint limits, with ESNs of 800 neurons: searched by how many runs still cycle and how closely the hand draws the ellipse, then tested from starts on and off the curve, under pushes, and with the tip held | `make_periodic_take.py`, `import_demonstrations.py`, `sweep_robot_esn.py`, `autonomous_esn.py`, `robot_esn.py` | [026](../reports/026-a-periodic-motion-from-a-script/README.md), [027](../reports/027-a-periodic-motion-by-hand/README.md) |
 | [manual_demonstration_v2_reach_and_ellipse](manual_demonstration_v2_reach_and_ellipse/README.md) | the reach and the periodic motion in one ESN, the second part of the third stage of the multi-task study: one ESN of 800 neurons on v2's arm with no joint limits does the reach of the first stage and the ellipse of the third, the task named by a context in its input; searched by how many runs pass with each context, then by the worse of two ranks, by how directly the hand reaches and how closely it draws the ellipse; then tested with each context from untaught starts and with the context changed during a run | `sweep_robot_esn.py`, `autonomous_esn.py`, `robot_esn.py` | [028](../reports/028-a-reach-and-a-periodic-motion-in-one-esn/README.md) |
+| [manual_demonstration_v2_closed_loop_attractors](manual_demonstration_v2_closed_loop_attractors/README.md) | the four ESNs of the multi-task study, one for each task, read as dynamical systems with the arm in the loop, each context held: their fixed points and whether they attract with the arm and on their own, the Lyapunov exponents along the ellipse's cycle, the outcomes from rest at 1,620 postures over both windings of joint 1 for 60 s, and the context moved in steps between two contexts | `attractor_starts.py`, `attractor_fixed_points.py`, `attractor_exponents.py`, `attractor_continuation.py` | 029, when it is written |
 
 Run a configuration with its runner:
 

@@ -19,7 +19,8 @@ follows x' = F(x, u) = (1 - a) x + a tanh(u W_in + b + x W) instead.
 :class:`ClosedLoop` reads the weights of a trained ESN from rclib and evaluates both
 maps and their Jacobians with numpy, at any state. :func:`local_rates` measures,
 along a run, how fast small changes of the state grow or decay, those across the
-run, which tell whether it attracts the states near it, among them.
+run, which tell whether it attracts the states near it, among them;
+:func:`lyapunov_exponents` measures the largest of those rates over the whole run.
 
 On the robot (:mod:`arm_esn_ctrl.tracking`), the ESN is fed the arm's measured joint
 angles rather than its own output, and joint PD, its torque computed every period and
@@ -313,6 +314,11 @@ class RobotLoop:
         q_next, dq_next = self._arm_motion(q, dq, self._torque(x, x_next, q, dq), force)
         return np.concatenate([x_next, q_next, dq_next])
 
+    def torque(self, z: NDArray[np.float64]) -> NDArray[np.float64]:
+        """Joint PD's torque at the state ``z``, held over the period to the next state."""
+        x, q, dq = self.split(z)
+        return self._torque(x, self.loop.held(x, self.loop.normalize(q)), q, dq)
+
     def jacobian(self, z: NDArray[np.float64]) -> NDArray[np.float64]:
         """The Jacobian of the map at ``z``: the ESN's analytically, the arm's motion's by central differences."""
         loop, j = self.loop, self.n_joints
@@ -523,6 +529,36 @@ def local_rates(
         posture.append(np.linalg.svd(readout @ phi @ smallest, compute_uv=False))
         starts.append(begin)
     return LocalRates(np.array(starts), np.array(exponents), np.array(across), np.array(posture))
+
+
+def lyapunov_exponents(
+    loop: ClosedLoop | RobotLoop, states: NDArray[np.float64], k: int, aligning: int = 0
+) -> NDArray[np.float64]:
+    """The ``k`` largest Lyapunov exponents along a run of ``loop`` (1/s), by the QR method, largest first.
+
+    ``states`` are the run's states, one per step, each the image of the one before
+    under the map. A basis of ``k`` changes, at first the state's first ``k`` values,
+    is carried along the run by the Jacobian of every step but the last and made
+    orthonormal again by a QR decomposition at each. Over the first ``aligning`` steps,
+    the basis only turns toward the changes that grow the most; over the others, the
+    logarithms of the decomposition's diagonal, summed and divided by their duration,
+    are the exponents. An exponent r means a small change grows as exp(r t): negative
+    ones decay. Along a cycle of an autonomous map, one is 0, the shift along the cycle.
+    A state whose values are of different kinds, as the robot's, is weighed by the
+    loop's ``scale``, as in :func:`local_rates`; over a long run, the exponents do not
+    depend on it.
+    """
+    scale = loop.scale
+    basis = np.eye(loop.dimension)[:, :k]
+    sums = np.zeros(k)
+    for step, z in enumerate(states[:-1]):
+        jacobian = loop.jacobian(z)
+        if scale is not None:
+            jacobian = scale[:, np.newaxis] * jacobian / scale[np.newaxis, :]
+        basis, triangle = np.linalg.qr(jacobian @ basis)
+        if step >= aligning:
+            sums += np.log(np.abs(np.diag(triangle)))
+    return np.sort(sums / ((len(states) - 1 - aligning) * loop.dt))[::-1]
 
 
 def _without(direction: NDArray[np.float64]) -> NDArray[np.float64]:

@@ -6,13 +6,21 @@
 import dataclasses
 import itertools
 import tomllib
+from typing import Any, cast
 
 import numpy as np
 import pytest
 
 from arm_esn_ctrl.demonstrations import resample_joint_angles, simulate_reaches
 from arm_esn_ctrl.disturbances import Push
-from arm_esn_ctrl.dynamics import ClosedLoop, RobotLoop, StateRecorder, local_rates, simulated_forces
+from arm_esn_ctrl.dynamics import (
+    ClosedLoop,
+    RobotLoop,
+    StateRecorder,
+    local_rates,
+    lyapunov_exponents,
+    simulated_forces,
+)
 from arm_esn_ctrl.esn import EsnConfig, ReachingEsn
 from arm_esn_ctrl.states import teacher_forced_states
 from arm_esn_ctrl.storage import REPO_ROOT
@@ -192,6 +200,17 @@ def test_the_robot_map_reproduces_the_tracked_arm(esn, robot, arm, demo):
         np.testing.assert_allclose(robot.advance(z), z_next, atol=1e-12)
 
 
+def test_the_maps_torque_is_the_tracked_arms_held_over_each_period(esn, robot, arm, demo):
+    log, states = tracked(esn, robot, arm, demo[0], 1.0)
+    tau = log.channel("tau").reshape(len(log.times), -1)
+
+    # From the second instant on, as the map follows the run; the torque is held over the period's five steps.
+    for k, z in enumerate(states[1:], start=1):
+        step = (k + ESN_CONFIG.warmup_steps) * robot.substeps
+        for held in tau[step : step + robot.substeps]:
+            np.testing.assert_allclose(robot.torque(z), held, atol=1e-9)
+
+
 def test_the_robot_map_holds_a_tip_force_as_the_simulation_does(esn, robot, arm, demo):
     force = np.array([1.5, -0.5])
     _, states = tracked(esn, robot, arm, demo[0], 0.5, external_force=lambda t, skeleton: force)
@@ -332,3 +351,95 @@ def test_divided_by_the_input_scaling_a_held_context_adds_the_same_bias_at_any_i
 def test_an_esn_without_contexts_has_no_context_to_hold(esn):
     with pytest.raises(ValueError, match="without contexts"):
         ClosedLoop.from_esn(esn, 0)
+
+
+@dataclasses.dataclass(frozen=True)
+class Map:
+    """A map of the state, as :func:`lyapunov_exponents` reads a loop: its Jacobian, size, period, and weighing."""
+
+    jacobian_at: Any  # the Jacobian at a state
+    dimension: int
+    dt: float
+    scale: Any = None
+
+    def jacobian(self, z):
+        return self.jacobian_at(z)
+
+
+def test_the_exponents_of_a_linear_map_are_the_logarithms_of_its_eigenvalues_moduli():
+    # Not symmetric, so that its eigenvectors are not orthogonal; its eigenvalues are its diagonal.
+    matrix = np.array([[0.9, 0.5, 0.2, 0.1], [0.0, -0.7, 0.3, 0.0], [0.0, 0.0, 0.5, 0.4], [0.0, 0.0, 0.0, 0.2]])
+    linear = Map(lambda z: matrix, 4, 0.01)
+    states = np.zeros((2001, 4))  # where the run goes does not matter: the Jacobian is everywhere the same
+
+    exponents = lyapunov_exponents(cast(Any, linear), states, 3)
+
+    np.testing.assert_allclose(exponents, np.log([0.9, 0.7, 0.5]) / 0.01, rtol=1e-2)
+
+
+def test_weighed_the_exponents_of_a_long_run_are_the_same():
+    matrix = np.array([[0.9, 0.5], [0.1, -0.7]])
+    states = np.zeros((4001, 2))
+    plain = lyapunov_exponents(cast(Any, Map(lambda z: matrix, 2, 0.01)), states, 2)
+    weighed = lyapunov_exponents(cast(Any, Map(lambda z: matrix, 2, 0.01, np.array([100.0, 0.1]))), states, 2)
+
+    np.testing.assert_allclose(weighed, plain, rtol=1e-2)
+    np.testing.assert_allclose(plain, np.log(np.sort(np.abs(np.linalg.eigvals(matrix)))[::-1]) / 0.01, rtol=1e-2)
+
+
+def hopf(z, mu, omega, h):
+    """A step of the Hopf normal form, its radius by Euler and its angle turned by ``omega h``: a limit cycle."""
+    radius, angle = np.hypot(*z), np.arctan2(z[1], z[0])
+    radius, angle = radius + h * (mu * radius - radius**3), angle + omega * h
+    return np.array([radius * np.cos(angle), radius * np.sin(angle)])
+
+
+def test_along_a_limit_cycle_one_exponent_is_zero_and_the_other_its_radial_decay():
+    mu, omega, h = 1.0, 2.0, 0.01
+
+    def jacobian(z, step=1e-7):
+        return np.column_stack(
+            [(hopf(z + d, mu, omega, h) - hopf(z - d, mu, omega, h)) / (2 * step) for d in np.eye(2) * step]
+        )
+
+    # On the cycle, of radius the square root of mu, where the first changes are neither along it nor across it.
+    states = [np.sqrt(mu) * np.array([np.cos(np.pi / 4), np.sin(np.pi / 4)])]
+    for _ in range(6000):
+        states.append(hopf(states[-1], mu, omega, h))
+
+    hopf_map = cast(Any, Map(jacobian, 2, h))
+    radial = np.log(1.0 - 2.0 * h * mu) / h  # across the cycle, the radius is multiplied by 1 + h (mu - 3 r^2) a step
+
+    # The first 10 s turn the first changes along the cycle and across it, and are not counted.
+    largest, second = lyapunov_exponents(hopf_map, np.array(states), 2, aligning=1000)
+    assert abs(largest) < 1e-7
+    assert second == pytest.approx(radial, abs=1e-7)
+
+    # Counted from the start, the turning leaves an error of about 1 / the run's length.
+    unaligned = lyapunov_exponents(hopf_map, np.array(states), 2)
+    assert 1e-3 < abs(unaligned[0]) < 0.01
+    assert unaligned.sum() == pytest.approx(radial, rel=1e-6)  # together, how areas shrink, either way
+
+
+def test_the_aligning_steps_turn_the_basis_but_are_not_counted():
+    # The first value is not along the growing change at first: it turns there by (0.5 / 0.9) a step.
+    linear = cast(Any, Map(lambda z: np.array([[0.5, 0.0], [0.5, 0.9]]), 2, 0.01))
+    states = np.zeros((101, 2))
+    expected = np.log([0.9, 0.5]) / 0.01
+
+    np.testing.assert_allclose(lyapunov_exponents(linear, states, 2, aligning=40), expected, rtol=1e-8)
+    assert not np.allclose(lyapunov_exponents(linear, states, 2), expected, rtol=1e-3)
+
+
+def test_the_exponents_along_the_robots_run_are_its_scaled_jacobians(esn, robot, arm, demo):
+    _, states = tracked(esn, robot, arm, demo[0], 0.3)
+    states = states[1:]  # each the image of the one before
+
+    product = np.eye(robot.dimension)
+    for z in states[:-1]:
+        product = robot.scale[:, np.newaxis] * robot.jacobian(z) / robot.scale[np.newaxis, :] @ product
+    # The QR method's sums are those of the product's QR decomposition, from the same first changes.
+    _, triangle = np.linalg.qr(product[:, :3])
+    expected = np.sort(np.log(np.abs(np.diag(triangle))) / ((len(states) - 1) * robot.dt))[::-1]
+
+    np.testing.assert_allclose(lyapunov_exponents(robot, states, 3), expected, rtol=1e-6)

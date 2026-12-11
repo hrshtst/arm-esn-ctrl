@@ -138,4 +138,41 @@ the next or jumps.
 
 ## The commands
 
-The configurations and their commands are added with the code, before any run.
+The configurations and their commands are added with the code, before any run. The
+steps run in the order 3, 1, 2, 5: step 1 seeks its fixed points from step 3's states,
+and step 5 starts from step 1's fixed points and step 2's cycle. A configuration that
+reads an earlier step's run names it in `[runs]`, set when that step has run. Step 4 is
+printed by steps 1 and 2.
+
+| Step | Configuration | What it runs |
+| --- | --- | --- |
+| 3 | `starts.toml` | each of the seven pairs from rest at the 1,620 postures of the grid for 60 s on the robot, the outcome of each run read from the hand, and the reservoir's state at the start of the task and the system's state at the run's end kept ([`attractor_starts.py`](../attractor_starts.py)); about 1.5 hours with 30 workers |
+| 1 | `fixed_points.toml` | for each pair, Newton's method from step 3's states, fixed points within 10⁻⁶ of each other one; at each, the eigenvalues with the arm and on its own ([`attractor_fixed_points.py`](../attractor_fixed_points.py)); about 10 minutes |
+| 2 | `exponents.toml` | E, and S under the context ellipse, from the take's own start on the curve, the first of report 027's starts, for 10 s and 20 taught periods; the ten largest Lyapunov exponents over those periods with the arm, and on its own along its own run from the same start ([`attractor_exponents.py`](../attractor_exponents.py)); about 5 minutes |
+| 5 | `continuation.toml` | the five lines of 20 steps, the first context held at step 0, the fixed point continued and a 60 s run on the robot at each step ([`attractor_continuation.py`](../attractor_continuation.py)); about 5 minutes, a process per line |
+
+```bash
+uv run python experiments/attractor_starts.py experiments/manual_demonstration_v2_closed_loop_attractors/starts.toml --workers 30
+uv run python experiments/attractor_fixed_points.py experiments/manual_demonstration_v2_closed_loop_attractors/fixed_points.toml --workers 30
+uv run python experiments/attractor_exponents.py experiments/manual_demonstration_v2_closed_loop_attractors/exponents.toml --workers 30
+uv run python experiments/attractor_continuation.py experiments/manual_demonstration_v2_closed_loop_attractors/continuation.toml --workers 30
+```
+
+How the steps read what the plan above leaves open:
+
+- **A fixed point's runs.** A run ends at a fixed point if its joints move slower than
+  the rest speed at its end and Newton's method reaches that fixed point from its end
+  state.
+- **The exponents** are measured by the QR method, its basis at first the state's first
+  ten values. The basis is carried along the run from its start: over the first 10 s,
+  as the run settles onto the cycle, it turns toward the changes that grow the most,
+  and nothing is summed; the logarithms are summed over the 20 taught periods alone.
+- **Step 5's steps.** The first context is held at step 0 and the second at step 20: 21
+  contexts. The continuation starts, under the first context, from step 1's fixed point
+  whose hand is nearest the line's target: the first context's own for T, the target of
+  the reach for S, under the context ellipse too. The first run starts from that fixed
+  point, the arm at rest at its posture, if it attracts with the arm, and otherwise from
+  step 2's last state, on the cycle. Each step's run is the system's map iterated, as
+  report 020 checked it against the robot's runs, so that it starts from a state of the
+  reservoir and the arm. If Newton's method does not converge at a step, the next
+  starts from the last fixed point found.
