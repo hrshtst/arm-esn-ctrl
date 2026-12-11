@@ -9,8 +9,8 @@
 [runs]
 # Step 1's run, which names step 3's run, and step 2's run, whose last states are on the
 # cycle. Set when they have run.
-fixed_points = ""
-exponents = ""
+fixed_points = "results/manual_demonstration_v2_closed_loop_attractors/20261212-081510-fixed_points"
+exponents = "results/manual_demonstration_v2_closed_loop_attractors/20261212-083218-exponents"
 
 [continuation]
 steps = 20       # equal steps from the first context to the second; the first context is held at step 0
