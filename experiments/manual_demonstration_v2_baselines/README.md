@@ -7,7 +7,7 @@ the ESN's place as the reference generator, with the same takes, tracker, period
 starts, and disturbances. This is the second analysis of the planned paper on closed-loop
 neural attractors learned from demonstration, after
 [the closed-loop attractors](../manual_demonstration_v2_closed_loop_attractors/README.md)
-(report 029). Results: report 030, when it is written.
+(report 029). Results: [report 030](../../reports/030-dmp-and-seds-baselines/README.md).
 
 **What the comparison is for.** A DMP is built for one kind of motion: a discrete DMP
 for a reach to a goal, a rhythmic DMP for a periodic motion. SEDS learns point

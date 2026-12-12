@@ -1,0 +1,17 @@
+ESN results/manual_demonstration_v2_periodic/20261119-124535-esn1_lr0.055_sr1.05_is0.5_ridge10_seed1/esn.toml, trained on 1 demonstrations
+Disturbance: [{'type': 'push', 'force': 6.0, 'onset': 8.0, 'duration': 0.5, 'angle_deg': 10.0}, {'type': 'push', 'force': 10.0, 'onset': 20.5, 'duration': 0.5, 'angle_deg': 80.0}, {'type': 'push', 'force': 8.0, 'onset': 33.0, 'duration': 0.5, 'angle_deg': -80.0}]; 8 start postures
+The tracking laws' torque is computed every 0.01 s and held between
+Fitted the DMP of 1 tasks: 200 parameters in 1.1 s
+The replays go around the take's taught loop from 6.50 s to 36.92 s, then again, a step of 0.038 deg where it closes; the taught period is 5.118 s
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Of the 8 start postures: the runs that cycle, and the medians over the runs
+law             ω     ζ    arm           cycle  curve RMS  period
+                rad/s                                (mm)   ratio
+pd              20    0.4  esn           8/8          5.2   0.984
+pd              20    0.4  replay        8/8         10.4   0.995
+pd              20    0.4  dmp           8/8         10.2   1.006
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235902-e_pushes2x
+Replay with:
+  uv run python third_party/skelarm/tools/player.py /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235902-e_pushes2x/pd_w20_z0.4/esn_00.sklog.npz

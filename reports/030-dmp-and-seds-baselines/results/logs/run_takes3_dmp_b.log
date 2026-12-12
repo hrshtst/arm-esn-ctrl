@@ -1,0 +1,8 @@
+The DMP (discrete): 36 start postures, 1 tracker settings
+Disturbance: none
+[  1/1] n_basis=100, stiffness=150: 0 of 36 runs arrive and hold
+
+The most runs that arrive and hold, then the smallest median detour ratio of the runs that arrive:
+  n_basis=100, stiffness=150: 0 of 36 hold, median detour ratio 1.0349
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261213-011706-takes3_dmp_b

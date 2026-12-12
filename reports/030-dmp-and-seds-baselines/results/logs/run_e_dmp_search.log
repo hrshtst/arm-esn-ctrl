@@ -1,0 +1,43 @@
+The DMP (rhythmic): 44 start postures, 1 tracker settings
+Disturbance: none
+[  1/27] n_basis=10, alpha_z=10, alpha_e=10: 44 of 44 runs cycle
+[  2/27] n_basis=10, alpha_z=10, alpha_e=100: 44 of 44 runs cycle
+[  3/27] n_basis=10, alpha_z=10, alpha_e=1000: 44 of 44 runs cycle
+[  4/27] n_basis=10, alpha_z=25, alpha_e=10: 44 of 44 runs cycle
+[  5/27] n_basis=10, alpha_z=25, alpha_e=100: 44 of 44 runs cycle
+[  6/27] n_basis=10, alpha_z=25, alpha_e=1000: 44 of 44 runs cycle
+[  7/27] n_basis=10, alpha_z=50, alpha_e=10: 44 of 44 runs cycle
+[  8/27] n_basis=10, alpha_z=50, alpha_e=100: 44 of 44 runs cycle
+[  9/27] n_basis=10, alpha_z=50, alpha_e=1000: 44 of 44 runs cycle
+[ 10/27] n_basis=30, alpha_z=10, alpha_e=10: 44 of 44 runs cycle
+[ 11/27] n_basis=30, alpha_z=10, alpha_e=100: 44 of 44 runs cycle
+[ 12/27] n_basis=30, alpha_z=10, alpha_e=1000: 44 of 44 runs cycle
+[ 13/27] n_basis=30, alpha_z=25, alpha_e=10: 44 of 44 runs cycle
+[ 14/27] n_basis=30, alpha_z=25, alpha_e=100: 44 of 44 runs cycle
+[ 15/27] n_basis=30, alpha_z=25, alpha_e=1000: 44 of 44 runs cycle
+[ 16/27] n_basis=30, alpha_z=50, alpha_e=10: 44 of 44 runs cycle
+[ 17/27] n_basis=30, alpha_z=50, alpha_e=100: 44 of 44 runs cycle
+[ 18/27] n_basis=30, alpha_z=50, alpha_e=1000: 44 of 44 runs cycle
+[ 19/27] n_basis=100, alpha_z=10, alpha_e=10: 44 of 44 runs cycle
+[ 20/27] n_basis=100, alpha_z=10, alpha_e=100: 44 of 44 runs cycle
+[ 21/27] n_basis=100, alpha_z=10, alpha_e=1000: 44 of 44 runs cycle
+[ 22/27] n_basis=100, alpha_z=25, alpha_e=10: 44 of 44 runs cycle
+[ 23/27] n_basis=100, alpha_z=25, alpha_e=100: 44 of 44 runs cycle
+[ 24/27] n_basis=100, alpha_z=25, alpha_e=1000: 44 of 44 runs cycle
+[ 25/27] n_basis=100, alpha_z=50, alpha_e=10: 44 of 44 runs cycle
+[ 26/27] n_basis=100, alpha_z=50, alpha_e=100: 44 of 44 runs cycle
+[ 27/27] n_basis=100, alpha_z=50, alpha_e=1000: 44 of 44 runs cycle
+
+The most runs that cycle, then the smallest median curve RMS of the runs that cycle:
+  n_basis=100, alpha_z=10, alpha_e=1000: 44 of 44 cycle, median curve RMS 10.23 mm
+  n_basis=30, alpha_z=10, alpha_e=1000: 44 of 44 cycle, median curve RMS 10.23 mm
+  n_basis=30, alpha_z=10, alpha_e=100: 44 of 44 cycle, median curve RMS 10.26 mm
+  n_basis=100, alpha_z=10, alpha_e=100: 44 of 44 cycle, median curve RMS 10.26 mm
+  n_basis=30, alpha_z=10, alpha_e=10: 44 of 44 cycle, median curve RMS 10.27 mm
+  n_basis=100, alpha_z=10, alpha_e=10: 44 of 44 cycle, median curve RMS 10.27 mm
+  n_basis=30, alpha_z=25, alpha_e=100: 44 of 44 cycle, median curve RMS 10.30 mm
+  n_basis=30, alpha_z=25, alpha_e=10: 44 of 44 cycle, median curve RMS 10.30 mm
+  n_basis=100, alpha_z=25, alpha_e=100: 44 of 44 cycle, median curve RMS 10.30 mm
+  n_basis=100, alpha_z=25, alpha_e=10: 44 of 44 cycle, median curve RMS 10.30 mm
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search

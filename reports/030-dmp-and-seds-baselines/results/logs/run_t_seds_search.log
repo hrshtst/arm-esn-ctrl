@@ -1,0 +1,16 @@
+The SEDS: 135 start postures of 3 tasks (A, B, C), 1 tracker settings
+Disturbance: none
+[  1/5] components=1: 54 of 135 runs arrive and hold
+[  2/5] components=2: 77 of 135 runs arrive and hold
+[  3/5] components=4: 114 of 135 runs arrive and hold
+[  4/5] components=6: 126 of 135 runs arrive and hold
+[  5/5] components=8: 116 of 135 runs arrive and hold
+
+The most runs that arrive and hold, then the smallest median detour ratio of the runs that arrive:
+  components=6: 126 of 135 hold, median detour ratio 1.0289
+  components=8: 116 of 135 hold, median detour ratio 1.0240
+  components=4: 114 of 135 hold, median detour ratio 1.0192
+  components=2: 77 of 135 hold, median detour ratio 1.1366
+  components=1: 54 of 135 hold, median detour ratio 1.1506
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-230537-t_seds_search

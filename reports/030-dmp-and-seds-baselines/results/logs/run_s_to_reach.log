@@ -1,0 +1,32 @@
+ESN results/manual_demonstration_v2_reach_and_ellipse/20261119-222323-esn1_lr0.17_sr1.65_is0.22_ridge10_seed4/esn.toml, trained on 10 demonstrations of 2 tasks (reach, ellipse)
+Disturbance: none; 8 start postures
+Only the start postures of ellipse are run
+The ESN's task changes: to reach at 16 s
+The tracking laws' torque is computed every 0.01 s and held between
+Fitted the DMP of 2 tasks: 740 parameters in 1.8 s
+Fitted the DMP_B of 2 tasks: 2000 parameters in 10.4 s
+
+Task ellipse
+The replays go around the take's taught loop from 6.50 s to 36.92 s, then again, a step of 0.038 deg where it closes; the taught period is 5.118 s
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Of the 8 start postures: the runs that cycle, and the medians over the runs
+law             ω     ζ    arm           cycle  curve RMS  period
+                rad/s                                (mm)   ratio
+pd              20    0.4  esn           0/8        379.1     nan
+pd              20    0.4  replay        8/8         11.1   1.020
+pd              20    0.4  dmp           0/8        286.8     nan
+pd              20    0.4  dmp_b         0/8        676.6     nan
+
+After the change to reach at 16 s: 8 of 8 runs arrive and hold, median arrival 14.18 s after the change (ESN on the measured posture)
+Before the change at 16 s: 0 of 8 runs cycle (ESN on the measured posture)
+
+After the change to reach at 16 s: 7 of 8 runs arrive and hold, median arrival 10.04 s after the change (DMP with phase stopping)
+Before the change at 16 s: 0 of 8 runs cycle (DMP with phase stopping)
+
+After the change to reach at 16 s: 0 of 8 runs arrive and hold, median arrival nan s after the change (DMP fed the arm's state)
+Before the change at 16 s: 0 of 8 runs cycle (DMP fed the arm's state)
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235910-s_to_reach
+Replay with:
+  uv run python third_party/skelarm/tools/player.py /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235910-s_to_reach/ellipse/pd_w20_z0.4/esn_00.sklog.npz

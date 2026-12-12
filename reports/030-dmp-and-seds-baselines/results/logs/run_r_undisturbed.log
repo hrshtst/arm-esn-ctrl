@@ -1,0 +1,21 @@
+ESN results/manual_demonstration_v2_many_starts/20261118-003541-esn1_lr0.055_sr1.2_is1_ridge1_seed4/esn.toml, trained on 9 demonstrations
+Disturbance: none; 45 start postures
+The tracking laws' torque is computed every 0.01 s and held between
+Fitted the DMP of 1 tasks: 540 parameters in 0.0 s
+Fitted the DMP_B of 1 tasks: 1800 parameters in 0.2 s
+Fitted the SEDS of 1 tasks: 59 parameters in 57.1 s
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Means over the 45 start postures (torque, effort, force: t = 0 to 24 s);
+joint error and path distance from the taught motion
+law             ω     ζ    arm          error  path   hold settle  final   ref.  hand torque   effort  force
+                rad/s                   (deg)  (mm)           (s)   (mm)  (dps) (m/s)  (N m)  (N2m2s)    (N)
+pd              20    0.4  esn          31.81 201.6 45/45    7.94    4.0    152  0.30    7.5      0.9    0.0
+pd              20    0.4  replay        0.95 165.7 45/45    8.35    4.6   2011  3.61   75.5    132.9    0.0
+pd              20    0.4  dmp           7.01 155.0 39/45   11.57    5.7     30  0.17    0.1      0.0    0.0
+pd              20    0.4  dmp_b        50.22 415.6  0/45     nan  385.8     19  0.10    0.0      0.0    0.0
+pd              20    0.4  seds         57.56 298.5 45/45   10.80    3.6     40  0.28    0.4      0.0    0.0
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235833-r_undisturbed
+Replay with:
+  uv run python third_party/skelarm/tools/player.py /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235833-r_undisturbed/pd_w20_z0.4/esn_00.sklog.npz

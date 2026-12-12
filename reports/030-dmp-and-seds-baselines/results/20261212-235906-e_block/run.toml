@@ -1,0 +1,6 @@
+config = "experiments/manual_demonstration_v2_baselines/e_block.toml"
+command = "experiments/robot_esn.py experiments/manual_demonstration_v2_baselines/e_block.toml"
+started = 2026-12-12 23:59:06+09:00
+host = "delbosque"
+commit = "4844da88b0afaf66985186df78891b0b82812c7f"
+uncommitted_changes = false

@@ -1,0 +1,49 @@
+ESN results/manual_demonstration_v2_targets/20261119-000048-esn1_lr0.17_sr1.05_is1_ridge10_seed1/esn.toml, trained on 27 demonstrations of 3 tasks (A, B, C)
+Disturbance: none; 135 start postures
+The tracking laws' torque is computed every 0.01 s and held between
+Fitted the DMP of 3 tasks: 540 parameters in 0.0 s
+Fitted the DMP_B of 3 tasks: 1620 parameters in 0.0 s
+Fitted the SEDS of 3 tasks: 177 parameters in 401.1 s
+
+Task A
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Means over the 45 start postures (torque, effort, force: t = 0 to 24 s);
+joint error and path distance from the taught motion
+law             ω     ζ    arm          error  path   hold settle  final   ref.  hand torque   effort  force
+                rad/s                   (deg)  (mm)           (s)   (mm)  (dps) (m/s)  (N m)  (N2m2s)    (N)
+pd              20    0.4  esn          19.30 272.4 45/45   10.30    3.1    414  0.98   21.3     19.3    0.0
+pd              20    0.4  replay        1.70 285.7 45/45    8.29    5.9   3373  6.50  146.5    566.4    0.0
+pd              20    0.4  dmp          12.11 256.5 42/45   12.85    6.6     28  0.20    0.0      0.0    0.0
+pd              20    0.4  dmp_b        57.02 620.4  1/45     nan  684.2     36  0.24    0.0      0.0    0.0
+pd              20    0.4  seds         38.62 264.7 41/45   10.01    5.1     41  0.30    0.8      0.1    0.0
+
+Task B
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Means over the 45 start postures (torque, effort, force: t = 0 to 24 s);
+joint error and path distance from the taught motion
+law             ω     ζ    arm          error  path   hold settle  final   ref.  hand torque   effort  force
+                rad/s                   (deg)  (mm)           (s)   (mm)  (dps) (m/s)  (N m)  (N2m2s)    (N)
+pd              20    0.4  esn          18.43 270.9 45/45    9.07    3.4    319  0.74   16.4     11.7    0.0
+pd              20    0.4  replay        1.77 292.9 45/45    6.63    6.1   3453  6.49  155.1    610.9    0.0
+pd              20    0.4  dmp          12.24 273.2 43/45   12.64    7.7     20  0.19    0.0      0.0    0.0
+pd              20    0.4  dmp_b        44.96 631.4  1/45     nan  637.5     30  0.19    0.0      0.0    0.0
+pd              20    0.4  seds         24.98 329.0 45/45   10.17    7.6     20  0.24    0.5      0.0    0.0
+
+Task C
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Means over the 45 start postures (torque, effort, force: t = 0 to 24 s);
+joint error and path distance from the taught motion
+law             ω     ζ    arm          error  path   hold settle  final   ref.  hand torque   effort  force
+                rad/s                   (deg)  (mm)           (s)   (mm)  (dps) (m/s)  (N m)  (N2m2s)    (N)
+pd              20    0.4  esn          12.00 290.1 45/45    7.07    3.5    371  0.84   19.2     15.9    0.0
+pd              20    0.4  replay        1.82 286.9 44/45    6.07    2.9   3369  6.40  145.4    563.8    0.0
+pd              20    0.4  dmp          11.78 274.9 43/45   10.60    2.9     21  0.16    0.0      0.0    0.0
+pd              20    0.4  dmp_b        46.72 692.5  0/45     nan  590.6     24  0.18    0.0      0.0    0.0
+pd              20    0.4  seds         14.12 279.5 45/45    5.98    2.9    124  0.51    5.8      1.7    0.0
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235841-t_undisturbed
+Replay with:
+  uv run python third_party/skelarm/tools/player.py /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235841-t_undisturbed/A/pd_w20_z0.4/esn_00.sklog.npz

@@ -1,0 +1,43 @@
+The DMP (discrete): 45 start postures, 1 tracker settings
+Disturbance: none
+[  1/27] n_basis=10, stiffness=50, alpha_e=10: 33 of 45 runs arrive and hold
+[  2/27] n_basis=10, stiffness=50, alpha_e=100: 33 of 45 runs arrive and hold
+[  3/27] n_basis=10, stiffness=50, alpha_e=1000: 32 of 45 runs arrive and hold
+[  4/27] n_basis=10, stiffness=150, alpha_e=10: 36 of 45 runs arrive and hold
+[  5/27] n_basis=10, stiffness=150, alpha_e=100: 36 of 45 runs arrive and hold
+[  6/27] n_basis=10, stiffness=150, alpha_e=1000: 37 of 45 runs arrive and hold
+[  7/27] n_basis=10, stiffness=450, alpha_e=10: 36 of 45 runs arrive and hold
+[  8/27] n_basis=10, stiffness=450, alpha_e=100: 36 of 45 runs arrive and hold
+[  9/27] n_basis=10, stiffness=450, alpha_e=1000: 36 of 45 runs arrive and hold
+[ 10/27] n_basis=30, stiffness=50, alpha_e=10: 28 of 45 runs arrive and hold
+[ 11/27] n_basis=30, stiffness=50, alpha_e=100: 28 of 45 runs arrive and hold
+[ 12/27] n_basis=30, stiffness=50, alpha_e=1000: 27 of 45 runs arrive and hold
+[ 13/27] n_basis=30, stiffness=150, alpha_e=10: 36 of 45 runs arrive and hold
+[ 14/27] n_basis=30, stiffness=150, alpha_e=100: 36 of 45 runs arrive and hold
+[ 15/27] n_basis=30, stiffness=150, alpha_e=1000: 37 of 45 runs arrive and hold
+[ 16/27] n_basis=30, stiffness=450, alpha_e=10: 38 of 45 runs arrive and hold
+[ 17/27] n_basis=30, stiffness=450, alpha_e=100: 38 of 45 runs arrive and hold
+[ 18/27] n_basis=30, stiffness=450, alpha_e=1000: 39 of 45 runs arrive and hold
+[ 19/27] n_basis=100, stiffness=50, alpha_e=10: 31 of 45 runs arrive and hold
+[ 20/27] n_basis=100, stiffness=50, alpha_e=100: 31 of 45 runs arrive and hold
+[ 21/27] n_basis=100, stiffness=50, alpha_e=1000: 28 of 45 runs arrive and hold
+[ 22/27] n_basis=100, stiffness=150, alpha_e=10: 34 of 45 runs arrive and hold
+[ 23/27] n_basis=100, stiffness=150, alpha_e=100: 34 of 45 runs arrive and hold
+[ 24/27] n_basis=100, stiffness=150, alpha_e=1000: 34 of 45 runs arrive and hold
+[ 25/27] n_basis=100, stiffness=450, alpha_e=10: 39 of 45 runs arrive and hold
+[ 26/27] n_basis=100, stiffness=450, alpha_e=100: 39 of 45 runs arrive and hold
+[ 27/27] n_basis=100, stiffness=450, alpha_e=1000: 38 of 45 runs arrive and hold
+
+The most runs that arrive and hold, then the smallest median detour ratio of the runs that arrive:
+  n_basis=30, stiffness=450, alpha_e=1000: 39 of 45 hold, median detour ratio 1.0581
+  n_basis=100, stiffness=450, alpha_e=10: 39 of 45 hold, median detour ratio 1.0663
+  n_basis=100, stiffness=450, alpha_e=100: 39 of 45 hold, median detour ratio 1.0663
+  n_basis=30, stiffness=450, alpha_e=10: 38 of 45 hold, median detour ratio 1.0576
+  n_basis=30, stiffness=450, alpha_e=100: 38 of 45 hold, median detour ratio 1.0577
+  n_basis=100, stiffness=450, alpha_e=1000: 38 of 45 hold, median detour ratio 1.0669
+  n_basis=30, stiffness=150, alpha_e=1000: 37 of 45 hold, median detour ratio 1.0649
+  n_basis=10, stiffness=150, alpha_e=1000: 37 of 45 hold, median detour ratio 1.0913
+  n_basis=10, stiffness=450, alpha_e=10: 36 of 45 hold, median detour ratio 1.0593
+  n_basis=10, stiffness=450, alpha_e=100: 36 of 45 hold, median detour ratio 1.0593
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search

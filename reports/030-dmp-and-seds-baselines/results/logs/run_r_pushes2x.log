@@ -1,0 +1,22 @@
+ESN results/manual_demonstration_v2_many_starts/20261118-003541-esn1_lr0.055_sr1.2_is1_ridge1_seed4/esn.toml, trained on 9 demonstrations
+Disturbance: [{'type': 'push', 'force': 6.0, 'way': 0.18, 'duration': 0.5, 'angle_deg': 10.0}, {'type': 'push', 'force': 10.0, 'way': 0.62, 'duration': 0.5, 'angle_deg': 80.0}, {'type': 'push', 'force': 8.0, 'onset': 15.0, 'duration': 0.5, 'angle_deg': -80.0}]; 9 start postures
+The tracking laws' torque is computed every 0.01 s and held between
+Fitted the DMP of 1 tasks: 540 parameters in 0.0 s
+Fitted the DMP_B of 1 tasks: 1800 parameters in 2.2 s
+Fitted the SEDS of 1 tasks: 59 parameters in 78.5 s
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Means over the 9 start postures (torque, effort, force: t = 0 to 60 s);
+joint error and path distance from the taught motion
+law             ω     ζ    arm          error  path   hold settle  final   ref.  hand torque   effort  force
+                rad/s                   (deg)  (mm)           (s)   (mm)  (dps) (m/s)  (N m)  (N2m2s)    (N)
+pd              20    0.4  esn          77.85 584.0  8/9    27.46    5.3    263  2.53    6.2     20.6   10.0
+pd              20    0.4  replay        2.96 117.6  8/9    15.85    4.6     42  1.92    7.7     32.3   10.0
+pd              20    0.4  progress      3.85 119.1  8/9    15.87    4.0     42  1.94    7.8     32.2   10.0
+pd              20    0.4  dmp           5.67 124.0  9/9    15.81    4.6     27  1.96    7.6     31.4   10.0
+pd              20    0.4  dmp_b        2157.58 1308.7  0/9      nan  806.1   8588 57.09  148.5    997.0   10.0
+pd              20    0.4  seds         103.60 1102.7  6/9    29.24    3.5    942  6.32    4.6     10.4   10.0
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235837-r_pushes2x
+Replay with:
+  uv run python third_party/skelarm/tools/player.py /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235837-r_pushes2x/pd_w20_z0.4/esn_00.sklog.npz

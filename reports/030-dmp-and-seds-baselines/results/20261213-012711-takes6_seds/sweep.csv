@@ -1,0 +1,2 @@
+components,runs,failures,worst_path_rmse_m,mean_path_rmse_m,latest_arrival_s,worst_final_distance_m,median_detour_ratio,pd_w20_z0.4_path_rmse_m,pd_w20_z0.4_reference_path_rmse_m,pd_w20_z0.4_tip_error_m,pd_w20_z0.4_arrival_time_s,pd_w20_z0.4_first_step_m,pd_w20_z0.4_detour_m,pd_w20_z0.4_peak_torque_nm
+6,36,5,0.6847845701373472,0.2183980005103343,nan,0.5544943829198054,1.0235261101371718,0.0342308801452284,0.03423732660067402,0.09734623596582546,9.11,0.00013091516868987926,0.0,0.09762752916769615

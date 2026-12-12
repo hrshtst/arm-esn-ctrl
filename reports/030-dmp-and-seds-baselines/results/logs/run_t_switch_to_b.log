@@ -1,0 +1,74 @@
+ESN results/manual_demonstration_v2_targets/20261119-000048-esn1_lr0.17_sr1.05_is1_ridge10_seed1/esn.toml, trained on 27 demonstrations of 3 tasks (A, B, C)
+Disturbance: none; 27 start postures
+The ESN's task changes: to B at 16 s
+The tracking laws' torque is computed every 0.01 s and held between
+Fitted the DMP of 3 tasks: 540 parameters in 0.0 s
+Fitted the DMP_B of 3 tasks: 1620 parameters in 0.2 s
+Fitted the SEDS of 3 tasks: 177 parameters in 397.0 s
+
+Task A
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Means over the 9 start postures (torque, effort, force: t = 0 to 40 s);
+joint error and path distance from the taught motion
+law             ω     ζ    arm          error  path   hold settle  final   ref.  hand torque   effort  force
+                rad/s                   (deg)  (mm)           (s)   (mm)  (dps) (m/s)  (N m)  (N2m2s)    (N)
+pd              20    0.4  esn           8.24  28.0  9/9      nan  674.1     40  0.30    1.3      0.1    0.0
+pd              20    0.4  replay        0.06   2.1  9/9     7.71    4.7     35  0.24    0.6      0.1    0.0
+pd              20    0.4  dmp           2.30  10.0  9/9      nan  670.6     24  0.18    0.0      0.0    0.0
+pd              20    0.4  dmp_b        40.47 752.7  0/9      nan 1252.7     37  0.20    0.0      0.0    0.0
+pd              20    0.4  seds          7.75  38.3  9/9      nan  681.9     24  0.23    0.3      0.0    0.0
+
+After the change to B at 16 s: 9 of 9 runs arrive and hold, median arrival 5.72 s after the change (ESN on the measured posture)
+
+After the change to B at 16 s: 9 of 9 runs arrive and hold, median arrival 6.42 s after the change (DMP with phase stopping)
+
+After the change to B at 16 s: 0 of 9 runs arrive and hold, median arrival 12.44 s after the change (DMP fed the arm's state)
+
+After the change to B at 16 s: 9 of 9 runs arrive and hold, median arrival 5.44 s after the change (SEDS on the measured posture)
+
+Task B
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Means over the 9 start postures (torque, effort, force: t = 0 to 40 s);
+joint error and path distance from the taught motion
+law             ω     ζ    arm          error  path   hold settle  final   ref.  hand torque   effort  force
+                rad/s                   (deg)  (mm)           (s)   (mm)  (dps) (m/s)  (N m)  (N2m2s)    (N)
+pd              20    0.4  esn           2.34  28.3  9/9     7.50    3.4     38  0.14    1.7      0.1    0.0
+pd              20    0.4  replay        0.04   1.3  9/9     6.42    5.2     24  0.18    0.3      0.1    0.0
+pd              20    0.4  dmp           0.48   6.6  9/9     6.55    5.2     17  0.14    0.0      0.0    0.0
+pd              20    0.4  dmp_b        30.37 592.5  0/9      nan  197.5     21  0.13    0.0      0.0    0.0
+pd              20    0.4  seds          3.18  27.7  9/9     6.80    4.7     16  0.15    0.3      0.0    0.0
+
+After the change to B at 16 s: 9 of 9 runs arrive and hold, median arrival 0.00 s after the change (ESN on the measured posture)
+
+After the change to B at 16 s: 9 of 9 runs arrive and hold, median arrival 0.00 s after the change (DMP with phase stopping)
+
+After the change to B at 16 s: 0 of 9 runs arrive and hold, median arrival 19.63 s after the change (DMP fed the arm's state)
+
+After the change to B at 16 s: 9 of 9 runs arrive and hold, median arrival 0.00 s after the change (SEDS on the measured posture)
+
+Task C
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Means over the 9 start postures (torque, effort, force: t = 0 to 40 s);
+joint error and path distance from the taught motion
+law             ω     ζ    arm          error  path   hold settle  final   ref.  hand torque   effort  force
+                rad/s                   (deg)  (mm)           (s)   (mm)  (dps) (m/s)  (N m)  (N2m2s)    (N)
+pd              20    0.4  esn           9.02  26.7  9/9      nan  670.8     63  0.49    2.4      0.4    0.0
+pd              20    0.4  replay        0.04   2.1  9/9     6.89    3.3     34  0.18    0.4      0.1    0.0
+pd              20    0.4  dmp           3.81   6.6  9/9      nan  674.6     21  0.13    0.0      0.0    0.0
+pd              20    0.4  dmp_b        41.75 812.9  0/9      nan  919.4     36  0.23    0.0      0.0    0.0
+pd              20    0.4  seds          5.81  26.5  9/9      nan  670.5     23  0.14    0.4      0.0    0.0
+
+After the change to B at 16 s: 9 of 9 runs arrive and hold, median arrival 6.55 s after the change (ESN on the measured posture)
+
+After the change to B at 16 s: 9 of 9 runs arrive and hold, median arrival 7.63 s after the change (DMP with phase stopping)
+
+After the change to B at 16 s: 0 of 9 runs arrive and hold, median arrival nan s after the change (DMP fed the arm's state)
+
+After the change to B at 16 s: 9 of 9 runs arrive and hold, median arrival 7.41 s after the change (SEDS on the measured posture)
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235845-t_switch_to_b
+Replay with:
+  uv run python third_party/skelarm/tools/player.py /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235845-t_switch_to_b/A/pd_w20_z0.4/esn_00.sklog.npz

@@ -1,0 +1,6 @@
+config = "experiments/manual_demonstration_v2_baselines/r_dmp_b_search.toml"
+command = "experiments/sweep_baselines.py experiments/manual_demonstration_v2_baselines/r_dmp_b_search.toml --workers 30"
+started = 2026-12-12 23:32:43+09:00
+host = "delbosque"
+commit = "6d1964ec1f9124b402deb3dd92a922492ef6a86d"
+uncommitted_changes = false

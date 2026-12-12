@@ -1,0 +1,6 @@
+config = "experiments/manual_demonstration_v2_baselines/r_pushes4x.toml"
+command = "experiments/robot_esn.py experiments/manual_demonstration_v2_baselines/r_pushes4x.toml"
+started = 2026-12-12 23:58:39+09:00
+host = "delbosque"
+commit = "59a76256259962732106dace6800be5bcbd4af0a"
+uncommitted_changes = false

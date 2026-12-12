@@ -1,0 +1,2 @@
+n_basis,stiffness,alpha_e,runs,failures,worst_path_rmse_m,mean_path_rmse_m,latest_arrival_s,worst_final_distance_m,median_detour_ratio,pd_w20_z0.4_path_rmse_m,pd_w20_z0.4_reference_path_rmse_m,pd_w20_z0.4_tip_error_m,pd_w20_z0.4_arrival_time_s,pd_w20_z0.4_first_step_m,pd_w20_z0.4_detour_m,pd_w20_z0.4_peak_torque_nm
+30,450.0,1000.0,36,10,0.5845261506177298,0.3353554300819442,23.12,0.016095478957414828,1.708463759269459,0.03227446658993269,0.032225224306364805,0.03863606172619348,9.74,1.701134672076668e-06,0.0,0.06858438660445951

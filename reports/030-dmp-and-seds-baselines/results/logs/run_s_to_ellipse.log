@@ -1,0 +1,29 @@
+ESN results/manual_demonstration_v2_reach_and_ellipse/20261119-222323-esn1_lr0.17_sr1.65_is0.22_ridge10_seed4/esn.toml, trained on 10 demonstrations of 2 tasks (reach, ellipse)
+Disturbance: none; 9 start postures
+Only the start postures of reach are run
+The ESN's task changes: to ellipse at 20 s
+The tracking laws' torque is computed every 0.01 s and held between
+Fitted the DMP of 2 tasks: 740 parameters in 2.1 s
+Fitted the DMP_B of 2 tasks: 2000 parameters in 11.2 s
+
+Task reach
+Ran pd, ω = 20 rad/s, ζ = 0.4 (kp = [74.96, 8.96], kd = [3.0, 0.36])
+
+Means over the 9 start postures (torque, effort, force: t = 0 to 60 s);
+joint error and path distance from the taught motion
+law             ω     ζ    arm          error  path   hold settle  final   ref.  hand torque   effort  force
+                rad/s                   (deg)  (mm)           (s)   (mm)  (dps) (m/s)  (N m)  (N2m2s)    (N)
+pd              20    0.4  esn          19.89  75.3  8/9      nan  614.0    491  7.55   22.7     61.4    0.0
+pd              20    0.4  replay        0.06   2.5  9/9     8.43    4.6     42  0.23    0.6      0.2    0.0
+pd              20    0.4  dmp          14.14   3.8  9/9      nan  584.8    207  3.63    6.7     23.5    0.0
+pd              20    0.4  dmp_b        50.14 566.6  0/9      nan  618.7    296  4.39    7.5     31.0    0.0
+
+After the change to ellipse at 20 s: 9 of 9 runs cycle at the end, median joining time 7.92 s after the change (ESN on the measured posture)
+
+After the change to ellipse at 20 s: 9 of 9 runs cycle at the end, median joining time 0.30 s after the change (DMP with phase stopping)
+
+After the change to ellipse at 20 s: 9 of 9 runs cycle at the end, median joining time 0.40 s after the change (DMP fed the arm's state)
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235912-s_to_ellipse
+Replay with:
+  uv run python third_party/skelarm/tools/player.py /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-235912-s_to_ellipse/reach/pd_w20_z0.4/esn_00.sklog.npz

@@ -1,0 +1,43 @@
+The DMP (discrete): 135 start postures of 3 tasks (A, B, C), 1 tracker settings
+Disturbance: none
+[  1/27] n_basis=10, stiffness=50, alpha_e=10: 103 of 135 runs arrive and hold
+[  2/27] n_basis=10, stiffness=50, alpha_e=100: 103 of 135 runs arrive and hold
+[  3/27] n_basis=10, stiffness=50, alpha_e=1000: 102 of 135 runs arrive and hold
+[  4/27] n_basis=10, stiffness=150, alpha_e=10: 122 of 135 runs arrive and hold
+[  5/27] n_basis=10, stiffness=150, alpha_e=100: 123 of 135 runs arrive and hold
+[  6/27] n_basis=10, stiffness=150, alpha_e=1000: 123 of 135 runs arrive and hold
+[  7/27] n_basis=10, stiffness=450, alpha_e=10: 125 of 135 runs arrive and hold
+[  8/27] n_basis=10, stiffness=450, alpha_e=100: 125 of 135 runs arrive and hold
+[  9/27] n_basis=10, stiffness=450, alpha_e=1000: 126 of 135 runs arrive and hold
+[ 10/27] n_basis=30, stiffness=50, alpha_e=10: 99 of 135 runs arrive and hold
+[ 11/27] n_basis=30, stiffness=50, alpha_e=100: 99 of 135 runs arrive and hold
+[ 12/27] n_basis=30, stiffness=50, alpha_e=1000: 99 of 135 runs arrive and hold
+[ 13/27] n_basis=30, stiffness=150, alpha_e=10: 117 of 135 runs arrive and hold
+[ 14/27] n_basis=30, stiffness=150, alpha_e=100: 117 of 135 runs arrive and hold
+[ 15/27] n_basis=30, stiffness=150, alpha_e=1000: 117 of 135 runs arrive and hold
+[ 16/27] n_basis=30, stiffness=450, alpha_e=10: 123 of 135 runs arrive and hold
+[ 17/27] n_basis=30, stiffness=450, alpha_e=100: 123 of 135 runs arrive and hold
+[ 18/27] n_basis=30, stiffness=450, alpha_e=1000: 123 of 135 runs arrive and hold
+[ 19/27] n_basis=100, stiffness=50, alpha_e=10: 105 of 135 runs arrive and hold
+[ 20/27] n_basis=100, stiffness=50, alpha_e=100: 104 of 135 runs arrive and hold
+[ 21/27] n_basis=100, stiffness=50, alpha_e=1000: 102 of 135 runs arrive and hold
+[ 22/27] n_basis=100, stiffness=150, alpha_e=10: 117 of 135 runs arrive and hold
+[ 23/27] n_basis=100, stiffness=150, alpha_e=100: 117 of 135 runs arrive and hold
+[ 24/27] n_basis=100, stiffness=150, alpha_e=1000: 118 of 135 runs arrive and hold
+[ 25/27] n_basis=100, stiffness=450, alpha_e=10: 119 of 135 runs arrive and hold
+[ 26/27] n_basis=100, stiffness=450, alpha_e=100: 119 of 135 runs arrive and hold
+[ 27/27] n_basis=100, stiffness=450, alpha_e=1000: 118 of 135 runs arrive and hold
+
+The most runs that arrive and hold, then the smallest median detour ratio of the runs that arrive:
+  n_basis=10, stiffness=450, alpha_e=1000: 126 of 135 hold, median detour ratio 1.0808
+  n_basis=10, stiffness=450, alpha_e=100: 125 of 135 hold, median detour ratio 1.0809
+  n_basis=10, stiffness=450, alpha_e=10: 125 of 135 hold, median detour ratio 1.0809
+  n_basis=30, stiffness=450, alpha_e=1000: 123 of 135 hold, median detour ratio 1.0844
+  n_basis=30, stiffness=450, alpha_e=100: 123 of 135 hold, median detour ratio 1.0848
+  n_basis=30, stiffness=450, alpha_e=10: 123 of 135 hold, median detour ratio 1.0848
+  n_basis=10, stiffness=150, alpha_e=1000: 123 of 135 hold, median detour ratio 1.0988
+  n_basis=10, stiffness=150, alpha_e=100: 123 of 135 hold, median detour ratio 1.0993
+  n_basis=10, stiffness=150, alpha_e=10: 122 of 135 hold, median detour ratio 1.0994
+  n_basis=100, stiffness=450, alpha_e=10: 119 of 135 hold, median detour ratio 1.1007
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-222106-t_dmp_search

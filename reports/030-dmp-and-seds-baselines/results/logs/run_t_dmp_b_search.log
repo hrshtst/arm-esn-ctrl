@@ -1,0 +1,24 @@
+The DMP (discrete): 135 start postures of 3 tasks (A, B, C), 1 tracker settings
+Disturbance: none
+[  1/9] n_basis=10, stiffness=50: 0 of 135 runs arrive and hold
+[  2/9] n_basis=10, stiffness=150: 0 of 135 runs arrive and hold
+[  3/9] n_basis=10, stiffness=450: 2 of 135 runs arrive and hold
+[  4/9] n_basis=30, stiffness=50: 0 of 135 runs arrive and hold
+[  5/9] n_basis=30, stiffness=150: 0 of 135 runs arrive and hold
+[  6/9] n_basis=30, stiffness=450: 2 of 135 runs arrive and hold
+[  7/9] n_basis=100, stiffness=50: 0 of 135 runs arrive and hold
+[  8/9] n_basis=100, stiffness=150: 0 of 135 runs arrive and hold
+[  9/9] n_basis=100, stiffness=450: 2 of 135 runs arrive and hold
+
+The most runs that arrive and hold, then the smallest median detour ratio of the runs that arrive:
+  n_basis=30, stiffness=450: 2 of 135 hold, median detour ratio 1.0500
+  n_basis=100, stiffness=450: 2 of 135 hold, median detour ratio 1.0502
+  n_basis=10, stiffness=450: 2 of 135 hold, median detour ratio 1.0527
+  n_basis=10, stiffness=50: 0 of 135 hold, median detour ratio 1.0290
+  n_basis=30, stiffness=50: 0 of 135 hold, median detour ratio 1.0296
+  n_basis=100, stiffness=50: 0 of 135 hold, median detour ratio 1.0297
+  n_basis=30, stiffness=150: 0 of 135 hold, median detour ratio 1.0377
+  n_basis=100, stiffness=150: 0 of 135 hold, median detour ratio 1.0465
+  n_basis=10, stiffness=150: 0 of 135 hold, median detour ratio 1.0475
+
+Wrote the results to /run/media/atsuta/data_storage/data_delbosque/arm-esn-ctrl/results/manual_demonstration_v2_baselines/20261212-233925-t_dmp_b_search

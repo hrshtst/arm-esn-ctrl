@@ -1,0 +1,76 @@
+# T, a change of the context at rest: report 025's ESN #1 (its
+# switch_to_b_robot_esn1.toml), the replay, the DMP, and SEDS, from each take's start
+# with its target's context, changed to target B at 16 s, 40 s: claim B4. On the change,
+# the DMP of target B's take that starts nearest the arm takes over from the reference's
+# posture and velocity, and SEDS's model of target B from the arm. The DMP also runs fed
+# the arm's state (dmp_b), variant (b). About 20 minutes, one run after another. See
+# README.md.
+#
+#   uv run python experiments/robot_esn.py experiments/manual_demonstration_v2_baselines/t_switch_to_b.toml
+
+[esn]
+# esn.toml in the run directory of its training, relative to the storage root.
+model = "results/manual_demonstration_v2_targets/20261119-000048-esn1_lr0.17_sr1.05_is1_ridge10_seed1/esn.toml"
+
+[tracker]
+# The consistent search's tracker (report 017): joint PD at omega = 20 rad/s and a
+# damping ratio of 0.4, given the reference's velocity, its torque computed every 10 ms
+# and held between. Its gains are set where the take of reports 005 to 020 ends,
+# whatever takes the ESN was trained on, so that every ESN is tracked alike.
+laws = ["pd"]
+omegas = [20.0]
+dampings = [0.4]
+acceleration_filter = 0.02  # time constant of the low-pass filter on the reference acceleration (s)
+reference_velocity = true
+control_period = 0.01  # the torque is computed this often and held between (s); the simulation step is 2 ms
+gains_from = "results/demonstrations/20261008-170034-reach_manual_v2/demo_00_filtered.sklog.npz"
+
+[dmp]
+# The DMP arm, fitted to the ESN's takes at the start of the run (robot_esn.dmp_models),
+# with phase stopping by alpha_e (rad^-2). Its settings are those its search chose.
+
+[dmp.discrete]
+# A reach: the discrete DMP of the take that starts nearest.
+n_basis = 10       # chosen by results/manual_demonstration_v2_baselines/20261212-222106-t_dmp_search
+stiffness = 450.0  # K; chosen by results/manual_demonstration_v2_baselines/20261212-222106-t_dmp_search
+feedback = "phase_stopping"  # variant (a): the phase slowed while the arm lags, by alpha_e
+alpha_e = 1000.0   # rad^-2; chosen by results/manual_demonstration_v2_baselines/20261212-222106-t_dmp_search
+phase_end = 0.01   # the phase falls to 1% of its start at the take's end: alpha_s = ln 100
+step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
+
+[dmp_b]
+# The second DMP arm, variant (b): for a reach, the discrete DMP fed the arm's state
+# (robot_esn.dmp_models), its settings chosen by its search.
+
+[dmp_b.discrete]
+# A reach: the discrete DMP of the take that starts nearest, fed the arm's state.
+n_basis = 30       # chosen by results/manual_demonstration_v2_baselines/20261212-233925-t_dmp_b_search
+stiffness = 450.0  # K; chosen by results/manual_demonstration_v2_baselines/20261212-233925-t_dmp_b_search
+feedback = "state"  # variant (b): y and v set from the arm every 10 ms, the phase never stopped
+phase_end = 0.01   # the phase falls to 1% of its start at the take's end: alpha_s = ln 100
+step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
+
+[seds]
+# The SEDS arm, a model for each target, fitted to its nine takes, at the start of the
+# run (robot_esn.seds_models). Its number of components is the one its search chose.
+components = 6     # chosen by results/manual_demonstration_v2_baselines/20261212-230537-t_seds_search
+# The fit, the same for every number of components.
+epsilon = 1e-6            # A_k = -(L_k L_k^T + epsilon I) + (W_k - W_k^T): the margin of negative definiteness
+seed = 0                  # k-means draws its first centers with this seed
+kmeans_steps = 300        # k-means stops after so many steps, if it has not settled
+em_regularization = 1e-6  # EM adds this to the covariances' diagonals, to keep them positive definite
+em_tolerance = 1e-8       # EM stops when the mean log-likelihood gains less than this,
+em_steps = 500            # or after so many steps
+lbfgs_steps = 10000       # L-BFGS stops after so many steps, if it has not converged
+
+[evaluation]
+duration = 40.0        # task (s), after the warm-up: 16 s before the change and 24 s after it
+hold = 2.0             # hold window after arrival (s): the hand must stay within the target tolerance
+start_offsets_deg = [[0.0, 0.0]]  # each take's own start, and no other
+
+[[switch]]
+# The ESN's context changes to target B at 16 s on the task clock, which starts after
+# the warm-up; every take has arrived by then. In the runs from the takes to B, whose
+# context is B already, nothing changes: they are run, and not counted for the claim.
+time = 16.0
+task = "B"
