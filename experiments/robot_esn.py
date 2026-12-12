@@ -21,9 +21,12 @@ reach from each start posture:
   :class:`arm_esn_ctrl.tracking.DmpSource`), fitted at the start of the run to the
   takes the ESN was trained on: for a reach, the discrete DMP of the take that starts
   nearest, by ``[dmp]``'s ``discrete`` table (``n_basis``, ``stiffness``,
-  ``alpha_e``, ``phase_end``, and ``step``); for a periodic task, the rhythmic DMP of
-  its taught loops, by its ``rhythmic`` table (``n_basis``, ``alpha_z``, ``alpha_e``,
-  ``width_factor``, and ``step``; see :func:`dmp_models`);
+  ``feedback``, ``alpha_e`` with phase stopping, ``phase_end``, and ``step``); for a
+  periodic task, the rhythmic DMP of its taught loops, by its ``rhythmic`` table
+  (``n_basis``, ``alpha_z``, ``alpha_e``, ``width_factor``, and ``step``; see
+  :func:`dmp_models`);
+- ``dmp_b``, with a ``[dmp_b]`` table of the same form: a second DMP arm, to run a
+  discrete DMP fed the arm's state (``feedback = "state"``) beside ``dmp``'s;
 - ``seds``, with a ``[seds]`` table: a SEDS model of a reach's takes, fed the
   measured joint angles (see :class:`arm_esn_ctrl.tracking.SedsSource`), fitted at
   the start of the run with ``components`` Gaussians and the fit's values (see
@@ -226,15 +229,16 @@ from arm_esn_ctrl.tracking import (
     tracking_gains,
 )
 
-TRACKED = ("esn", "replay", "progress", "dmp", "seds")  # the arms that track a reference, those a run has
+TRACKED = ("esn", "replay", "progress", "dmp", "dmp_b", "seds")  # the arms that track a reference, those a run has
 ARMS = (*TRACKED, "demonstrator")
-BASELINES = ("dmp", "seds")  # the arms of the baselines, each with its table in the configuration
+BASELINES = ("dmp", "dmp_b", "seds")  # the arms of the baselines, each with its table in the configuration
 CONTEXTUAL = ("esn", *BASELINES)  # the arms whose task follows the context, as the ESN's does
 ARM_COLORS = {
     "esn": "#2a78d6",
     "replay": "#eb6834",
     "progress": "#2e8b57",
     "dmp": "#b5398e",
+    "dmp_b": "#6a3d9a",
     "seds": "#a88a12",
     "demonstrator": "#52514e",
 }
@@ -243,11 +247,12 @@ ARM_LABELS = {
     "replay": "demonstration replayed by time",
     "progress": "demonstration replayed by the arm's progress",
     "dmp": "DMP with phase stopping",
+    "dmp_b": "DMP fed the arm's state",
     "seds": "SEDS on the measured posture",
     "demonstrator": "demonstrator",
 }
 # The layers of the arms' lines over time: the ESN's on top, its reference (dashed) under it, the others below.
-ARM_ZORDERS = {"esn": 3.0, "replay": 2.0, "progress": 2.0, "dmp": 2.0, "seds": 2.0, "demonstrator": 2.0}
+ARM_ZORDERS = {"esn": 3.0, "replay": 2.0, "progress": 2.0, "dmp": 2.0, "dmp_b": 2.0, "seds": 2.0, "demonstrator": 2.0}
 REFERENCE_ZORDER = 2.5
 TEXT_COLOR = "#52514e"
 GRID_COLOR = "#e4e3de"
@@ -620,8 +625,8 @@ def run_task(
             }
             if progress is not None:
                 sources["progress"] = progress_source(progress, setup.demos[replayed], period, loop)
-            if "dmp" in baselines:
-                sources["dmp"] = DmpSource(baselines["dmp"], period, schedule)
+            for dmp_arm in [name for name in ("dmp", "dmp_b") if name in baselines]:
+                sources[dmp_arm] = DmpSource(baselines[dmp_arm], period, schedule)
             if "seds" in baselines:
                 sources["seds"] = SedsSource(baselines["seds"], period, schedule)
             for arm, source in sources.items():
@@ -656,7 +661,7 @@ def run_task(
                     setting.columns
                     | {"arm": arm, "start": i}
                     | {"origin": start.origin}
-                    | {"replayed": replayed if arm in ("replay", "progress", "dmp") else ""}
+                    | {"replayed": replayed if arm in ("replay", "progress", "dmp", "dmp_b") else ""}
                     | arm_metrics(log, i, setup, period, window, spans[i], tolerance, ringing, following, cycle)
                     | switch_columns(log if arm in CONTEXTUAL else None)
                 )
@@ -778,7 +783,7 @@ def baseline_models(
     :func:`dmp_models` and :func:`seds_models`), and the number of its fitted
     parameters and the time it took are printed.
     """
-    fitters: dict[str, Callable[..., list[Any]]] = {"dmp": dmp_models, "seds": seds_models}
+    fitters: dict[str, Callable[..., list[Any]]] = {"dmp": dmp_models, "dmp_b": dmp_models, "seds": seds_models}
     models: dict[str, list[Any]] = {}
     for arm in [arm for arm in BASELINES if arm in config]:
         began = perf_counter()
@@ -803,22 +808,29 @@ def dmp_models(table: dict[str, Any], setups: list[Setup], cycles: list[Cycle | 
     """Each task's DMPs, by a ``[dmp]`` table: a reach's discrete DMPs, or a periodic task's rhythmic DMP.
 
     A reach's takes, sampled every ``dt``, each have their discrete DMP, fitted by
-    ``table``'s ``discrete`` table: ``n_basis``, ``stiffness`` (K), ``alpha_e``
-    (rad⁻²), ``phase_end``, and ``step`` (s; see
-    :func:`arm_esn_ctrl.dmp.fit_discrete_dmp`). A periodic task's take has its rhythmic
-    DMP, fitted to its taught loops (see :func:`arm_esn_ctrl.metrics.taught_loops`)
-    resampled to its cycle's taught period, by ``table``'s ``rhythmic`` table:
-    ``n_basis``, ``alpha_z``, ``alpha_e``, ``width_factor``, and ``step`` (see
-    :func:`arm_esn_ctrl.dmp.fit_rhythmic_dmp`).
+    ``table``'s ``discrete`` table: ``n_basis``, ``stiffness`` (K), ``feedback``,
+    ``phase_end``, and ``step`` (s; see :func:`arm_esn_ctrl.dmp.fit_discrete_dmp`).
+    ``feedback`` is ``"phase_stopping"``, by ``alpha_e`` (rad⁻²), or ``"state"``: the
+    DMP fed the arm's state every period (see :class:`arm_esn_ctrl.tracking.DmpSource`).
+    A periodic task's take has its rhythmic DMP, fitted to its taught loops (see
+    :func:`arm_esn_ctrl.metrics.taught_loops`) resampled to its cycle's taught period,
+    by ``table``'s ``rhythmic`` table: ``n_basis``, ``alpha_z``, ``alpha_e``,
+    ``width_factor``, and ``step`` (see :func:`arm_esn_ctrl.dmp.fit_rhythmic_dmp`).
     """
     forms = {
-        "discrete": {"n_basis", "stiffness", "alpha_e", "phase_end", "step"},
+        "discrete": {"n_basis", "stiffness", "feedback", "phase_end", "step"},
         "rhythmic": {"n_basis", "alpha_z", "alpha_e", "width_factor", "step"},
     }
-    if any(form not in forms or set(values) != forms[form] for form, values in table.items()):
+    stopped = {"phase_stopping": {"alpha_e"}, "state": set()}
+    if any(
+        form not in forms
+        or (form == "discrete" and values.get("feedback") not in stopped)
+        or set(values) != forms[form] | (stopped[values["feedback"]] if form == "discrete" else set())
+        for form, values in table.items()
+    ):
         msg = (
-            "[dmp] takes a discrete table of n_basis, stiffness, alpha_e, phase_end, and step, and a rhythmic"
-            " table of n_basis, alpha_z, alpha_e, width_factor, and step"
+            "[dmp] takes a discrete table of n_basis, stiffness, feedback (phase_stopping, with alpha_e, or state),"
+            " phase_end, and step, and a rhythmic table of n_basis, alpha_z, alpha_e, width_factor, and step"
         )
         raise ValueError(msg)
     models: list[TaskDmps] = []
@@ -828,7 +840,8 @@ def dmp_models(table: dict[str, Any], setups: list[Setup], cycles: list[Cycle | 
             msg = f"[dmp] needs a {form} table for the {'reach' if cycle is None else 'periodic task'} the ESN has"
             raise ValueError(msg)
         values = table[form]
-        n_basis, alpha_e, step = int(values["n_basis"]), float(values["alpha_e"]), float(values["step"])
+        n_basis, step = int(values["n_basis"]), float(values["step"])
+        alpha_e = float(values["alpha_e"]) if "alpha_e" in values else None  # None: fed the arm's state
         if cycle is None:
             stiffness, phase_end = float(values["stiffness"]), float(values["phase_end"])
             models.append(
@@ -842,7 +855,10 @@ def dmp_models(table: dict[str, Any], setups: list[Setup], cycles: list[Cycle | 
         (hand,) = setup.demo_hands.values()
         loops = taught_loops(hand, cycle.center)
         alpha_z, width_factor = float(values["alpha_z"]), float(values["width_factor"])
-        models.append(fit_rhythmic_dmp(q, dt, loops, cycle.period, n_basis, alpha_z, alpha_e, width_factor, step))
+        rhythmic = fit_rhythmic_dmp(
+            q, dt, loops, cycle.period, n_basis, alpha_z, float(values["alpha_e"]), width_factor, step
+        )
+        models.append(rhythmic)
     return models
 
 

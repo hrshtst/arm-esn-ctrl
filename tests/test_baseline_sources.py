@@ -8,7 +8,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from arm_esn_ctrl.dmp import fit_discrete_dmp, fit_rhythmic_dmp, rhythmic_advance
+from arm_esn_ctrl.dmp import discrete_advance, fit_discrete_dmp, fit_rhythmic_dmp, rhythmic_advance
 from arm_esn_ctrl.seds import fit_seds
 from arm_esn_ctrl.tracking import DmpSource, SedsSource
 
@@ -37,8 +37,9 @@ def loop(period=2.0, loops=3):
     return np.array([0.8, 1.2]) + np.column_stack([0.4 * np.cos(phase), 0.25 * np.sin(phase)])
 
 
-def discrete(*takes):
-    return {name: fit_discrete_dmp(take, DT, 30, 150.0, 100.0, 0.01, 0.001) for name, take in takes}
+def discrete(*takes, alpha_e: float | None = 100.0):
+    """The discrete DMPs of the takes, with phase stopping, or fed the arm's state (``alpha_e=None``)."""
+    return {name: fit_discrete_dmp(take, DT, 30, 150.0, alpha_e, 0.01, 0.001) for name, take in takes}
 
 
 def follow(source, start, steps):
@@ -113,6 +114,43 @@ def test_a_change_to_the_ellipse_starts_its_rhythmic_dmp_from_the_reference_and_
     last = run[-200:]
     distance = np.linalg.norm(last[:, np.newaxis] - rhythmic.loop, axis=2).min(axis=1)
     assert distance.max() < np.radians(0.5)
+
+
+def test_a_dmp_fed_the_arms_state_steps_a_period_from_the_arm_and_never_stops_its_phase():
+    dmps = discrete(("a_0", reach([0.0, 1.0], [1.5, 0.5])), ("a_1", reach([2.5, 1.0], [1.5, 0.5])), alpha_e=None)
+    dmp = dmps["a_0"]
+    source = DmpSource([dmps], DT)
+    start = np.array([0.1, 1.0])
+    rng = np.random.default_rng(0)
+    arm = start + np.cumsum(rng.normal(0.0, 0.01, (50, 2)), axis=0)  # an arm that wanders off the reference
+
+    source.reset(start)
+
+    np.testing.assert_array_equal(source.next_posture(-1, start), start)
+    s, last = 1.0, start
+    for k, q in enumerate(arm):
+        # From the arm's posture and its change over the last period, none at the first, the phase never slowed.
+        velocity = np.zeros(2) if k == 0 else dmp.tau * (q - last) / DT
+        y, _, s = discrete_advance(dmp, q, velocity, s, start, None, DT)
+        np.testing.assert_allclose(source.next_posture(k, q), y, atol=1e-12)
+        last = q
+    free = discrete_advance(dmp, start, np.zeros(2), 1.0, start, None, 50 * DT)[2]
+    assert s == pytest.approx(free)  # the phase runs as it would without the arm
+
+
+def test_a_change_of_target_of_dmps_fed_the_arms_state_starts_from_the_arms_posture_and_speed():
+    to_a = discrete(("a_0", reach([0.0, 1.0], [1.5, 0.5])), ("a_1", reach([2.5, 1.0], [1.5, 0.5])), alpha_e=None)
+    to_b = discrete(("b_0", reach([0.0, 1.0], [0.3, 2.0])), ("b_1", reach([2.5, 1.0], [0.3, 2.0])), alpha_e=None)
+    source = DmpSource([to_a, to_b], DT, [(0.0, 0), (1.0, 1)])
+    start = np.array([0.1, 1.0])
+
+    run = follow(source, start, 101)
+
+    assert source.take == "b_0"
+    # At the change, b_0 starts with y0 and y the arm's posture, v from its last step, and s = 1.
+    q, last = run[99], run[98]
+    first = discrete_advance(to_b["b_0"], q, to_b["b_0"].tau * (q - last) / DT, 1.0, q, None, DT)[0]
+    np.testing.assert_allclose(run[100], first, atol=1e-12)
 
 
 def test_a_seds_source_steps_from_the_measured_posture_by_its_model_of_the_scheduled_task():

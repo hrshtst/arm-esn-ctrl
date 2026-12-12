@@ -12,6 +12,7 @@
 [baseline]
 arm = "dmp"
 form = "discrete"  # the DMP of the take to the named target that starts nearest
+feedback = "phase_stopping"  # variant (a): the phase slowed while the arm lags, by alpha_e
 # Fixed, as in the scenarios.
 phase_end = 0.01   # the phase falls to 1% of its start at the take's end: alpha_s = ln 100
 step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)

@@ -1,8 +1,8 @@
 # Fewer takes: R's SEDS fitted to all nine takes, with its setting chosen at nine takes,
 # on the robot, undisturbed, from the 36 unseen starts, 24 s. Reported without a claim,
 # beside report 023's runs of R's setting trained on as many takes
-# (manual_demonstration_v2_many_starts/takes9.toml, seeds 1 to 5). About 4 minutes, in
-# one process: one setting. See README.md.
+# (manual_demonstration_v2_many_starts/takes9.toml, seeds 1 to 5). About 4 minutes, with
+# 30 workers. See README.md.
 #
 #   uv run python experiments/sweep_baselines.py \
 #       experiments/manual_demonstration_v2_baselines/takes9_seds.toml --workers 30
@@ -21,8 +21,8 @@ em_steps = 500            # or after so many steps
 lbfgs_steps = 10000       # L-BFGS stops after so many steps, if it has not converged
 
 [sweep]
-# The number chosen at nine takes, the grid's first until r_seds_search.toml has run.
-components = [1]  # set from r_seds_search.toml's run
+# The number chosen at nine takes.
+components = [6]   # chosen by results/manual_demonstration_v2_baselines/20261212-230114-r_seds_search
 
 [reference]
 # The ESN's period and warm-up, which the baseline keeps.

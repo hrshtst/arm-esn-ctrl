@@ -13,7 +13,7 @@ arm = "dmp"
 form = "rhythmic"  # the DMP of the take's taught loops
 # Fixed, as in the scenarios.
 width_factor = 2.5  # the basis functions' width h is this many times their number
-step = 0.001        # the DMP's state is integrated by Euler's method in steps this long (s)
+step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
 
 [sweep]
 # The README's grid, the fewest basis functions first: settings that score alike keep this order.

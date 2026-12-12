@@ -3,8 +3,9 @@
 # ones, 60 s: claim B7. Its runs with the context reach are not run again: R's runs
 # stand for them. R's discrete DMP under the context reach and E's rhythmic DMP under
 # the context ellipse, a change of context starting the other from the reference's
-# posture and velocity. SEDS has no model of the ellipse and is not run. About 35
-# minutes, one run after another. See README.md.
+# posture and velocity. SEDS has no model of the ellipse and is not run. The DMP also
+# runs fed the arm's state (dmp_b), variant (b). About an hour, one run after another.
+# See README.md.
 #
 #   uv run python experiments/robot_esn.py experiments/manual_demonstration_v2_baselines/s_ellipse.toml
 
@@ -27,24 +28,45 @@ gains_from = "results/demonstrations/20261008-170034-reach_manual_v2/demo_00_fil
 
 [dmp]
 # The DMP arm, fitted to the ESN's takes at the start of the run (robot_esn.dmp_models),
-# with phase stopping by alpha_e (rad^-2). Its settings are the grid's first until the
-# search has run.
+# with phase stopping by alpha_e (rad^-2). Its settings are those its search chose.
 
 [dmp.discrete]
 # A reach: the discrete DMP of the take that starts nearest.
-n_basis = 10       # set from r_dmp_search.toml's run
-stiffness = 50.0   # K; set from r_dmp_search.toml's run
-alpha_e = 10.0     # rad^-2; set from r_dmp_search.toml's run
+n_basis = 30       # chosen by results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search
+stiffness = 450.0  # K; chosen by results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search
+feedback = "phase_stopping"  # variant (a): the phase slowed while the arm lags, by alpha_e
+alpha_e = 1000.0   # rad^-2; chosen by results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search
 phase_end = 0.01   # the phase falls to 1% of its start at the take's end: alpha_s = ln 100
 step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
 
 [dmp.rhythmic]
 # The ellipse: the rhythmic DMP of the take's taught loops.
-n_basis = 10       # set from e_dmp_search.toml's run
-alpha_z = 10.0     # set from e_dmp_search.toml's run
-alpha_e = 10.0     # rad^-2; set from e_dmp_search.toml's run
+n_basis = 100      # chosen by results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search
+alpha_z = 10.0     # chosen by results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search
+alpha_e = 1000.0   # rad^-2; chosen by results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search
 width_factor = 2.5  # the basis functions' width h is this many times their number
-step = 0.001        # the DMP's state is integrated by Euler's method in steps this long (s)
+step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
+
+[dmp_b]
+# The second DMP arm, variant (b): for a reach, the discrete DMP fed the arm's state
+# (robot_esn.dmp_models), its settings the grid's first until its search has run.
+# For the ellipse, E's rhythmic DMP with phase stopping, as [dmp]'s.
+
+[dmp_b.discrete]
+# A reach: the discrete DMP of the take that starts nearest, fed the arm's state.
+n_basis = 10       # set from r_dmp_b_search.toml's run
+stiffness = 50.0   # K; set from r_dmp_b_search.toml's run
+feedback = "state"  # variant (b): y and v set from the arm every 10 ms, the phase never stopped
+phase_end = 0.01   # the phase falls to 1% of its start at the take's end: alpha_s = ln 100
+step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
+
+[dmp_b.rhythmic]
+# The ellipse: the rhythmic DMP of the take's taught loops.
+n_basis = 100      # chosen by results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search
+alpha_z = 10.0     # chosen by results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search
+alpha_e = 1000.0   # rad^-2; chosen by results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search
+width_factor = 2.5  # the basis functions' width h is this many times their number
+step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
 
 [evaluation]
 start_tasks = ["ellipse"]  # the context reach alone is R's runs

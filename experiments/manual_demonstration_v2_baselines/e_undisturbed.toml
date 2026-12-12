@@ -25,16 +25,15 @@ gains_from = "results/demonstrations/20261008-170034-reach_manual_v2/demo_00_fil
 
 [dmp]
 # The DMP arm, fitted to the ESN's takes at the start of the run (robot_esn.dmp_models),
-# with phase stopping by alpha_e (rad^-2). Its settings are the grid's first until the
-# search has run.
+# with phase stopping by alpha_e (rad^-2). Its settings are those its search chose.
 
 [dmp.rhythmic]
 # The ellipse: the rhythmic DMP of the take's taught loops.
-n_basis = 10       # set from e_dmp_search.toml's run
-alpha_z = 10.0     # set from e_dmp_search.toml's run
-alpha_e = 10.0     # rad^-2; set from e_dmp_search.toml's run
+n_basis = 100      # chosen by results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search
+alpha_z = 10.0     # chosen by results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search
+alpha_e = 1000.0   # rad^-2; chosen by results/manual_demonstration_v2_baselines/20261212-224623-e_dmp_search
 width_factor = 2.5  # the basis functions' width h is this many times their number
-step = 0.001        # the DMP's state is integrated by Euler's method in steps this long (s)
+step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
 
 [evaluation]
 duration = 120.0          # task (s), after the warm-up: about 23 taught periods

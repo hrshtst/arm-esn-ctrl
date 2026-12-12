@@ -10,15 +10,16 @@
 [baseline]
 arm = "dmp"
 form = "discrete"
+feedback = "phase_stopping"  # variant (a): the phase slowed while the arm lags, by alpha_e
 # Fixed, as in the scenarios.
 phase_end = 0.01   # the phase falls to 1% of its start at the take's end: alpha_s = ln 100
 step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
 
 [sweep]
-# The setting chosen at nine takes, the grid's first until r_dmp_search.toml has run.
-n_basis = [10]  # set from r_dmp_search.toml's run
-stiffness = [50.0]  # set from r_dmp_search.toml's run
-alpha_e = [10.0]  # set from r_dmp_search.toml's run
+# The setting chosen at nine takes.
+n_basis = [30]     # chosen by results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search
+stiffness = [450.0]  # chosen by results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search
+alpha_e = [1000.0]  # chosen by results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search
 
 [reference]
 # The ESN's period and warm-up, which the baseline keeps.

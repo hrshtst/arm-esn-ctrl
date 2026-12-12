@@ -17,14 +17,16 @@ a phase drives and lets fade. Each joint has its own, all driven by one phase.
   τ ż = alpha_z (β_z (g - y) - z) + f(φ), τ ẏ = z, τ φ̇ = 1, with β_z = alpha_z / 4. It is
   fitted to the taught loops of a periodic take (:func:`fit_rhythmic_dmp`).
 
-Both slow their phase while the arm lags them (phase stopping; Ijspeert et al., 2002;
-2013): τ ṡ = -alpha_s s / (1 + alpha_e ‖q - y‖²) and τ φ̇ = 1 / (1 + alpha_e ‖q - y‖²), with q the
-arm's measured joint angles (rad). Otherwise they run on their own state.
+Both slow their phase while the arm lags them (phase stopping, variant (a) of the
+baselines' README; Ijspeert et al., 2002; 2013): τ ṡ = -alpha_s s / (1 + alpha_e ‖q - y‖²)
+and τ φ̇ = 1 / (1 + alpha_e ‖q - y‖²), with q the arm's measured joint angles (rad).
+Otherwise they run on their own state. A discrete DMP without alpha_e is fed the arm's
+state instead (variant (b)): every period, y and v are set from the arm (see
+:class:`arm_esn_ctrl.tracking.DmpSource`), and its phase runs without stopping.
 :func:`discrete_advance` and :func:`rhythmic_advance` integrate the state by Euler's
 method in steps of the DMP's ``step``.
 
-The DMPs fed the arm's state every period instead (variant (b) of the baselines'
-README) are not built: they are run only if phase stopping fails its search.
+A rhythmic DMP fed the arm's state is not built: its phase stopping passed its search.
 """
 
 from __future__ import annotations
@@ -46,7 +48,7 @@ class DiscreteDmp:
     centers: NDArray[np.float64]  # the basis functions' centers in the phase s
     widths: NDArray[np.float64]  # their widths h_i: exp(-h_i (s - c_i)²)
     weights: NDArray[np.float64]  # the forcing term's weights, one column per joint
-    alpha_e: float  # phase stopping (rad⁻²)
+    alpha_e: float | None  # phase stopping (rad⁻²), or None: fed the arm's state, the phase never stopped
     alpha_s: float  # the phase's rate: τ ṡ = -alpha_s s
     step: float  # Euler's method's step (s)
 
@@ -106,7 +108,7 @@ def fit_discrete_dmp(
     dt: float,
     n_basis: int,
     stiffness: float,
-    alpha_e: float,
+    alpha_e: float | None,
     phase_end: float,
     step: float,
 ) -> DiscreteDmp:
@@ -114,7 +116,8 @@ def fit_discrete_dmp(
 
     τ is the take's length, g its last posture, and y₀ its first. The phase falls to
     ``phase_end`` at the take's end: alpha_s = -ln(phase_end). The DMP is integrated in
-    Euler steps of ``step`` (s). The ``n_basis``
+    Euler steps of ``step`` (s). ``alpha_e`` is its phase stopping, or None for a DMP
+    fed the arm's state. The ``n_basis``
     Gaussians of the forcing term have their centers evenly spaced in time over the
     take, at s = exp(-alpha_s t / τ), each one's width set by the distance to the next,
     h_i = 1 / (c_{i+1} - c_i)², the last's as the one before. Their weights are fitted
@@ -136,7 +139,16 @@ def fit_discrete_dmp(
     target = (tau**2 * ddq + damping * tau * dq) / stiffness - (goal - q) + (goal - start) * s[:, np.newaxis]
     weights = np.linalg.lstsq(discrete_features(s, centers, widths), target, rcond=None)[0]
     return DiscreteDmp(
-        start.copy(), goal.copy(), tau, float(stiffness), centers, widths, weights, float(alpha_e), alpha_s, float(step)
+        start.copy(),
+        goal.copy(),
+        tau,
+        float(stiffness),
+        centers,
+        widths,
+        weights,
+        None if alpha_e is None else float(alpha_e),
+        alpha_s,
+        float(step),
     )
 
 
@@ -194,9 +206,9 @@ def fit_rhythmic_dmp(
     return RhythmicDmp(goal, tau, float(alpha_z), centers, width, weights, float(alpha_e), loop, float(step))
 
 
-def stopping(alpha_e: float, q: NDArray[np.float64] | None, y: NDArray[np.float64]) -> float:
-    """How much phase stopping slows the phase: 1 / (1 + alpha_e ‖q - y‖²), or 1 without a measured ``q``."""
-    if q is None:
+def stopping(alpha_e: float | None, q: NDArray[np.float64] | None, y: NDArray[np.float64]) -> float:
+    """How much phase stopping slows the phase: 1 / (1 + alpha_e ‖q - y‖²), or 1 without ``alpha_e`` or ``q``."""
+    if alpha_e is None or q is None:
         return 1.0
     return 1.0 / (1.0 + alpha_e * float(np.sum((q - y) ** 2)))
 

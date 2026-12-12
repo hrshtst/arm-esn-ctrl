@@ -33,7 +33,7 @@ There are five sources:
 - :class:`DmpSource`: dynamic movement primitives (see :mod:`arm_esn_ctrl.dmp`), a
   discrete DMP of the take that starts nearest for a reach and a rhythmic DMP for a
   periodic motion, each running on its own state and slowing its phase while the arm
-  lags it.
+  lags it, or, a discrete DMP, fed the arm's state.
 - :class:`SedsSource`: a SEDS model (see :mod:`arm_esn_ctrl.seds`), a velocity field
   fed the measured joint angles, whose one attractor is the target.
 
@@ -263,7 +263,11 @@ class DmpSource:
     task): a reach's discrete DMPs, one for each of its takes by the take's name, or a
     periodic motion's rhythmic DMP (see :mod:`arm_esn_ctrl.dmp`). Every ``period``
     (s), the DMP is advanced by a period, its phase slowed while the measured joint
-    angles lag it, and its posture is the reference's.
+    angles lag it, and its posture is the reference's. A discrete DMP without
+    ``alpha_e`` is fed the arm's state instead: before it is advanced, y is set to the
+    measured joint angles and v to τ times their change over the last period (v = 0 at
+    the task's first period, the arm held at rest through the warm-up), and its phase
+    runs without stopping.
 
     A run starts at the arm: with a reach, the DMP of the take that starts nearest the
     start posture, from y₀ the start posture, v = 0, and s = 1; with a periodic
@@ -276,7 +280,9 @@ class DmpSource:
     posture and velocity. With a reach, it is the DMP of the take that starts nearest
     the arm's posture at the change, from y₀ the reference's posture and s = 1; with a
     periodic motion, the rhythmic DMP from the phase of its loop's sample nearest the
-    reference's posture. Without a schedule, the first task is run.
+    reference's posture. When the DMP running or the one taking over is fed the arm's
+    state, the reference's state at the change is the arm's: its measured joint angles
+    and their change over the last period. Without a schedule, the first task is run.
     """
 
     def __init__(
@@ -288,7 +294,7 @@ class DmpSource:
         self.task = self.schedule[0][1]
         self.take = ""  # the name of the take whose discrete DMP runs, or empty for a rhythmic DMP
         self._start = np.zeros(0)
-        self._y = self._v = self._y0 = np.zeros(0)
+        self._y = self._v = self._y0 = self._q = np.zeros(0)
         self._phase = 1.0  # s of a discrete DMP, φ of a rhythmic one
 
     def reset(self, start_q: NDArray[np.float64]) -> None:
@@ -298,18 +304,31 @@ class DmpSource:
     def next_posture(self, k: int, q: NDArray[np.float64]) -> NDArray[np.float64]:
         if k < 0:
             return self._start
+        q = np.asarray(q, dtype=np.float64)
+        velocity = np.zeros_like(q) if k == 0 else (q - self._q) / self.period  # the arm's, over the last period
+        self._q = q.copy()
         task = scheduled_task(self.schedule, k * self.period)
         if task != self.task:
-            self._begin(task, self._y, self._velocity(), q)
+            if self._fed(self.task) or self._fed(task):
+                self._begin(task, q, velocity, q)
+            else:
+                self._begin(task, self._y, self._velocity(), q)
         dmp = self.dmps[self.task]
         if isinstance(dmp, RhythmicDmp):
             self._y, self._v, self._phase = rhythmic_advance(dmp, self._y, self._v, self._phase, q, self.period)
         else:
             discrete = dmp[self.take]
+            if discrete.alpha_e is None:  # fed the arm's state
+                self._y, self._v = q.copy(), discrete.tau * velocity
             self._y, self._v, self._phase = discrete_advance(
                 discrete, self._y, self._v, self._phase, self._y0, q, self.period
             )
         return self._y.copy()
+
+    def _fed(self, task: int) -> bool:
+        """Whether ``task``'s DMPs are fed the arm's state: a reach's discrete DMPs without ``alpha_e``."""
+        dmp = self.dmps[task]
+        return not isinstance(dmp, RhythmicDmp) and next(iter(dmp.values())).alpha_e is None
 
     def _velocity(self) -> NDArray[np.float64]:
         """The reference's velocity ẏ: v / τ of a discrete DMP, z / τ of a rhythmic one."""

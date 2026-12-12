@@ -17,10 +17,10 @@ table, the period ``dt`` (s) at which the baseline gives a posture and the ``war
 
 ``[baseline]`` names the baseline's ``arm``, ``"dmp"`` or ``"seds"``, and, of a DMP,
 its ``form``, ``"discrete"`` for a reach or ``"rhythmic"`` for a periodic task. Its
-other keys are kept in every combination, such as SEDS's ``shift_deg``. Every
-combination of ``[sweep]``'s values, the last varying fastest, completes the
-baseline's table of ``robot_esn.py`` (its ``[dmp]`` table's ``discrete`` or
-``rhythmic`` table, or its ``[seds]`` table; see ``robot_esn.dmp_models`` and
+other keys are kept in every combination, such as SEDS's ``shift_deg`` or a discrete
+DMP's ``feedback``. Every combination of ``[sweep]``'s values, the last varying
+fastest, completes the baseline's table of ``robot_esn.py`` (its ``[dmp]`` table's
+``discrete`` or ``rhythmic`` table, or its ``[seds]`` table; see ``robot_esn.dmp_models`` and
 ``robot_esn.seds_models``): the baseline is fitted to each task's takes and runs each
 task from that task's start postures with that task's context, undisturbed or under
 the configuration's disturbances, with every tracker setting.

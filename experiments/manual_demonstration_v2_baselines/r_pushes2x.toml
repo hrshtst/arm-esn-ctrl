@@ -1,7 +1,8 @@
 # R under report 007's three pushes at twice their forces: report 023's ESN #1 (its
 # pushes2x_60s_robot_esn1.toml), the replay and the progress replay of the take that
 # starts nearest, the discrete DMP of that take, and SEDS, from the nine takes' starts,
-# 60 s: claim B2. About 15 minutes, one run after another. See README.md.
+# 60 s: claim B2. The DMP also runs fed the arm's state (dmp_b), variant (b). About 20
+# minutes, one run after another. See README.md.
 #
 #   uv run python experiments/robot_esn.py experiments/manual_demonstration_v2_baselines/r_pushes2x.toml
 
@@ -24,21 +25,33 @@ gains_from = "results/demonstrations/20261008-170034-reach_manual_v2/demo_00_fil
 
 [dmp]
 # The DMP arm, fitted to the ESN's takes at the start of the run (robot_esn.dmp_models),
-# with phase stopping by alpha_e (rad^-2). Its settings are the grid's first until the
-# search has run.
+# with phase stopping by alpha_e (rad^-2). Its settings are those its search chose.
 
 [dmp.discrete]
 # A reach: the discrete DMP of the take that starts nearest.
-n_basis = 10       # set from r_dmp_search.toml's run
-stiffness = 50.0   # K; set from r_dmp_search.toml's run
-alpha_e = 10.0     # rad^-2; set from r_dmp_search.toml's run
+n_basis = 30       # chosen by results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search
+stiffness = 450.0  # K; chosen by results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search
+feedback = "phase_stopping"  # variant (a): the phase slowed while the arm lags, by alpha_e
+alpha_e = 1000.0   # rad^-2; chosen by results/manual_demonstration_v2_baselines/20261212-221239-r_dmp_search
+phase_end = 0.01   # the phase falls to 1% of its start at the take's end: alpha_s = ln 100
+step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
+
+[dmp_b]
+# The second DMP arm, variant (b): for a reach, the discrete DMP fed the arm's state
+# (robot_esn.dmp_models), its settings the grid's first until its search has run.
+
+[dmp_b.discrete]
+# A reach: the discrete DMP of the take that starts nearest, fed the arm's state.
+n_basis = 10       # set from r_dmp_b_search.toml's run
+stiffness = 50.0   # K; set from r_dmp_b_search.toml's run
+feedback = "state"  # variant (b): y and v set from the arm every 10 ms, the phase never stopped
 phase_end = 0.01   # the phase falls to 1% of its start at the take's end: alpha_s = ln 100
 step = 0.001       # the DMP's state is integrated by Euler's method in steps this long (s)
 
 [seds]
 # The SEDS arm, the nine takes, at the start of the run (robot_esn.seds_models). Its number
-# of components is the grid's first until the search has run.
-components = 1  # set from r_seds_search.toml's run
+# of components is the one its search chose.
+components = 6     # chosen by results/manual_demonstration_v2_baselines/20261212-230114-r_seds_search
 # Takes 03 and 04 end with joint 1 at -246 deg: shifted a whole turn up, to end at 114 deg as
 # the other seven do, so that every take ends at SEDS's one attractor.
 shift_deg = { demo_03_filtered = [360.0, 0.0], demo_04_filtered = [360.0, 0.0] }
