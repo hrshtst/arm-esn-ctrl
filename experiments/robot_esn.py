@@ -17,6 +17,19 @@ reach from each start posture:
   progress (the progress-based baseline), the arm's nearest sample searched within
   ``window`` seconds of the last one found, and falling back by at most a sample a
   period;
+- ``dmp``, with a ``[dmp]`` table: dynamic movement primitives (see
+  :class:`arm_esn_ctrl.tracking.DmpSource`), fitted at the start of the run to the
+  takes the ESN was trained on: for a reach, the discrete DMP of the take that starts
+  nearest, by ``[dmp]``'s ``discrete`` table (``n_basis``, ``stiffness``,
+  ``alpha_e``, ``phase_end``, and ``step``); for a periodic task, the rhythmic DMP of
+  its taught loops, by its ``rhythmic`` table (``n_basis``, ``alpha_z``, ``alpha_e``,
+  ``width_factor``, and ``step``; see :func:`dmp_models`);
+- ``seds``, with a ``[seds]`` table: a SEDS model of a reach's takes, fed the
+  measured joint angles (see :class:`arm_esn_ctrl.tracking.SedsSource`), fitted at
+  the start of the run with ``components`` Gaussians and the fit's values (see
+  :func:`seds_models`), the takes ``shift_deg`` names
+  shifted first by its angles, a whole turn, so that every take ends at the one
+  attractor;
 - ``demonstrator``: the controller that made the demonstrations, on its own.
 
 The ESN and the replays run with every tracking law, natural frequency of the
@@ -71,7 +84,9 @@ without it. ``[[switch]]`` tables change the ESN's task during every run: each g
 at every step (``context``), and the metrics then measure the part of the run after
 the last change as a run of the last task that begins at the change, and each change
 on its own (see :func:`switch_metrics`; empty for the replays, which keep to their
-take). The figures over time mark each change with a vertical line and name its new task.
+take). The DMPs and SEDS follow the context as the ESN does: their task changes with
+it, and their runs are measured alike. The figures over time mark each change with a
+vertical line and name its new task.
 
 A periodic task (a ``[task]`` of type ``periodic_curve``, taught by one take) has no
 target. Its replay, and its progress replay if there is one, go on without end
@@ -136,6 +151,7 @@ import tomllib
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
+from time import perf_counter
 from typing import Any
 
 import numpy as np
@@ -172,6 +188,7 @@ from arm_esn_ctrl.disturbances import (
     placed,
     recorded_evaluation,
 )
+from arm_esn_ctrl.dmp import RhythmicDmp, fit_discrete_dmp, fit_rhythmic_dmp
 from arm_esn_ctrl.drawing import OffsetMap, draw_postures, spread_along_path
 from arm_esn_ctrl.esn import EsnConfig, ReachingEsn
 from arm_esn_ctrl.metrics import (
@@ -188,13 +205,18 @@ from arm_esn_ctrl.metrics import (
     motor_effort,
     path_progress,
     path_rmse,
+    taught_loops,
 )
+from arm_esn_ctrl.seds import Seds, fit_seds
 from arm_esn_ctrl.storage import resolve_run_path, start_run
 from arm_esn_ctrl.tracking import (
+    DmpSource,
     EsnSource,
     ProgressReplaySource,
     ReferenceSource,
     ReplaySource,
+    SedsSource,
+    TaskDmps,
     TrackerConfig,
     gains_posture,
     loop_sample,
@@ -204,17 +226,28 @@ from arm_esn_ctrl.tracking import (
     tracking_gains,
 )
 
-TRACKED = ("esn", "replay", "progress")  # the arms that track a reference, those a run has
+TRACKED = ("esn", "replay", "progress", "dmp", "seds")  # the arms that track a reference, those a run has
 ARMS = (*TRACKED, "demonstrator")
-ARM_COLORS = {"esn": "#2a78d6", "replay": "#eb6834", "progress": "#2e8b57", "demonstrator": "#52514e"}
+BASELINES = ("dmp", "seds")  # the arms of the baselines, each with its table in the configuration
+CONTEXTUAL = ("esn", *BASELINES)  # the arms whose task follows the context, as the ESN's does
+ARM_COLORS = {
+    "esn": "#2a78d6",
+    "replay": "#eb6834",
+    "progress": "#2e8b57",
+    "dmp": "#b5398e",
+    "seds": "#a88a12",
+    "demonstrator": "#52514e",
+}
 ARM_LABELS = {
     "esn": "ESN on the measured posture",
     "replay": "demonstration replayed by time",
     "progress": "demonstration replayed by the arm's progress",
+    "dmp": "DMP with phase stopping",
+    "seds": "SEDS on the measured posture",
     "demonstrator": "demonstrator",
 }
 # The layers of the arms' lines over time: the ESN's on top, its reference (dashed) under it, the others below.
-ARM_ZORDERS = {"esn": 3.0, "replay": 2.0, "progress": 2.0, "demonstrator": 2.0}
+ARM_ZORDERS = {"esn": 3.0, "replay": 2.0, "progress": 2.0, "dmp": 2.0, "seds": 2.0, "demonstrator": 2.0}
 REFERENCE_ZORDER = 2.5
 TEXT_COLOR = "#52514e"
 GRID_COLOR = "#e4e3de"
@@ -284,6 +317,8 @@ def main() -> None:
     # Where joint PD's gains are set: the same for every task.
     every_demo = [q for setup in setups for q in setup.demos.values()]
     end_posture = gains_posture(config["tracker"], every_demo, esn.config.dt)
+    # The baselines' models of every task, fitted to the takes the ESN was trained on.
+    baselines = baseline_models(config, setups, cycles, esn.config.dt)
 
     rows: list[dict[str, Any]] = []
     tables = demonstration_tables(demonstrations)
@@ -308,6 +343,7 @@ def main() -> None:
             end_posture,
             schedule,
             (setups, cycles),
+            baselines,
         )
         rows += [({"task": names[task]} if names else {}) | row for row in task_rows]
 
@@ -491,6 +527,7 @@ def run_task(
     end_posture: NDArray[np.float64],
     schedule: list[tuple[float, int]] | None,
     tasks: tuple[list[Setup], list[Cycle | None]],
+    baselines: dict[str, list[Any]] | None = None,
 ) -> list[dict[str, Any]]:
     """Run every arm from one task's start postures with every tracker setting, and draw that task's figures.
 
@@ -498,8 +535,11 @@ def run_task(
     ``schedule`` gives an ESN of several tasks its context, this task's from the
     warm-up on and then each change, as indices into ``tasks``: every task's setup, and
     its cycle if it is periodic, which the measures of the changes need (see
-    :func:`switch_metrics`). Returns the metrics of every run.
+    :func:`switch_metrics`). ``baselines`` gives the models of each baseline's arm, of
+    every task (see :func:`baseline_models`), which follow the same schedule. Returns
+    the metrics of every run.
     """
+    baselines = baselines or {}
     disturbance = config.get("disturbance")
     window = evaluation.get("effort_window", [0.0, evaluation["duration"]])
     tolerance = evaluation.get("return_tolerance", RETURN_TOLERANCE)
@@ -580,6 +620,10 @@ def run_task(
             }
             if progress is not None:
                 sources["progress"] = progress_source(progress, setup.demos[replayed], period, loop)
+            if "dmp" in baselines:
+                sources["dmp"] = DmpSource(baselines["dmp"], period, schedule)
+            if "seds" in baselines:
+                sources["seds"] = SedsSource(baselines["seds"], period, schedule)
             for arm, source in sources.items():
                 log = track(
                     posed(setup.skeleton, start.q),
@@ -602,7 +646,8 @@ def run_task(
                             "start": start.origin,
                         }
                         | held
-                        | ({"progress": progress} if arm == "progress" else {}),
+                        | ({"progress": progress} if arm == "progress" else {})
+                        | ({arm: config[arm]} if arm in BASELINES else {}),
                     },
                     external_force=disturbance_from(i),
                 )
@@ -611,9 +656,9 @@ def run_task(
                     setting.columns
                     | {"arm": arm, "start": i}
                     | {"origin": start.origin}
-                    | {"replayed": replayed if arm in ("replay", "progress") else ""}
+                    | {"replayed": replayed if arm in ("replay", "progress", "dmp") else ""}
                     | arm_metrics(log, i, setup, period, window, spans[i], tolerance, ringing, following, cycle)
-                    | switch_columns(log if arm == "esn" else None)
+                    | switch_columns(log if arm in CONTEXTUAL else None)
                 )
         print(f"Ran {setting.label} (kp = {np.round(gains[0], 2).tolist()}, kd = {np.round(gains[1], 2).tolist()})")
 
@@ -675,14 +720,22 @@ def mark_changes(fig: Figure, changes: list[tuple[float, str]]) -> Figure:
 
 
 def print_switch_summary(rows: list[dict[str, Any]], changes: list[tuple[float, int]], names: tuple[str, ...]) -> None:
-    """Print, of the ESN's runs, how many do the task of the last change, and how many cycle before each change.
+    """Print, of each arm's runs that follow the context, how many do the last change's task and cycle before each.
 
     After the last change, to a reach, the runs that arrive and hold, with the median
     arrival time from the change; to a periodic task, the runs that cycle at the end,
     with the median joining time from the change. Before each change that leaves a
-    periodic task, the runs that cycle (see :func:`switch_metrics`).
+    periodic task, the runs that cycle (see :func:`switch_metrics`). The arms are the
+    ESN's and the baselines' a run has.
     """
-    runs = [r for r in rows if r["arm"] == "esn"]
+    for arm in [arm for arm in CONTEXTUAL if any(r["arm"] == arm for r in rows)]:
+        print_arm_switches([r for r in rows if r["arm"] == arm], changes, names, ARM_LABELS[arm])
+
+
+def print_arm_switches(
+    runs: list[dict[str, Any]], changes: list[tuple[float, int]], names: tuple[str, ...], label: str
+) -> None:
+    """Print :func:`print_switch_summary`'s lines for one arm's ``runs``, the arm named by ``label``."""
     time, task = changes[-1]
     if "switch_success" in runs[0]:
         count, measure, key = sum(r["switch_success"] for r in runs), "arrive and hold", "switch_arrival_time_s"
@@ -692,13 +745,13 @@ def print_switch_summary(rows: list[dict[str, Any]], changes: list[tuple[float, 
     median = float(np.median(values[np.isfinite(values)])) if np.isfinite(values).any() else float("nan")
     when = "arrival" if key == "switch_arrival_time_s" else "joining time"
     print(
-        f"\nAfter the change to {names[task]} at {time:g} s: {count} of {len(runs)} ESN runs {measure},"
-        f" median {when} {median:.2f} s after the change"
+        f"\nAfter the change to {names[task]} at {time:g} s: {count} of {len(runs)} runs {measure},"
+        f" median {when} {median:.2f} s after the change ({label})"
     )
     for k, (time, _) in enumerate(changes, start=1):
         before = [r[f"cycles_before_switch_{k}"] for r in runs]
         if "" not in before:
-            print(f"Before the change at {time:g} s: {sum(before)} of {len(runs)} ESN runs cycle")
+            print(f"Before the change at {time:g} s: {sum(before)} of {len(runs)} runs cycle ({label})")
 
 
 def progress_source(
@@ -714,6 +767,131 @@ def progress_source(
         msg = f"[progress] takes lead_deg and window, not {', '.join(sorted(unknown))}"
         raise ValueError(msg)
     return ProgressReplaySource(q_demo, np.radians(table["lead_deg"]), round(table["window"] / period), loop)
+
+
+def baseline_models(
+    config: dict[str, Any], setups: list[Setup], cycles: list[Cycle | None], dt: float
+) -> dict[str, list[Any]]:
+    """The models of each baseline the configuration has a table of, ``[dmp]`` and ``[seds]``, one for each task.
+
+    Each is fitted to the takes of each task's setup, sampled every ``dt`` (see
+    :func:`dmp_models` and :func:`seds_models`), and the number of its fitted
+    parameters and the time it took are printed.
+    """
+    fitters: dict[str, Callable[..., list[Any]]] = {"dmp": dmp_models, "seds": seds_models}
+    models: dict[str, list[Any]] = {}
+    for arm in [arm for arm in BASELINES if arm in config]:
+        began = perf_counter()
+        models[arm] = fitters[arm](config[arm], setups, cycles, dt)
+        count = sum(fitted_parameters(model) for model in models[arm])
+        seconds = perf_counter() - began
+        print(f"Fitted the {arm.upper()} of {len(models[arm])} tasks: {count} parameters in {seconds:.1f} s")
+    return models
+
+
+def fitted_parameters(model: Any) -> int:
+    """How many parameters a task's baseline model has fitted: its forcing terms' weights, or SEDS's mixture and A_k."""
+    if isinstance(model, Seds):
+        k, d = model.means.shape
+        return (k - 1) + k * d + k * d * (d + 1) // 2 + k * d * d
+    if isinstance(model, RhythmicDmp):
+        return model.weights.size
+    return sum(dmp.weights.size for dmp in model.values())
+
+
+def dmp_models(table: dict[str, Any], setups: list[Setup], cycles: list[Cycle | None], dt: float) -> list[TaskDmps]:
+    """Each task's DMPs, by a ``[dmp]`` table: a reach's discrete DMPs, or a periodic task's rhythmic DMP.
+
+    A reach's takes, sampled every ``dt``, each have their discrete DMP, fitted by
+    ``table``'s ``discrete`` table: ``n_basis``, ``stiffness`` (K), ``alpha_e``
+    (rad⁻²), ``phase_end``, and ``step`` (s; see
+    :func:`arm_esn_ctrl.dmp.fit_discrete_dmp`). A periodic task's take has its rhythmic
+    DMP, fitted to its taught loops (see :func:`arm_esn_ctrl.metrics.taught_loops`)
+    resampled to its cycle's taught period, by ``table``'s ``rhythmic`` table:
+    ``n_basis``, ``alpha_z``, ``alpha_e``, ``width_factor``, and ``step`` (see
+    :func:`arm_esn_ctrl.dmp.fit_rhythmic_dmp`).
+    """
+    forms = {
+        "discrete": {"n_basis", "stiffness", "alpha_e", "phase_end", "step"},
+        "rhythmic": {"n_basis", "alpha_z", "alpha_e", "width_factor", "step"},
+    }
+    if any(form not in forms or set(values) != forms[form] for form, values in table.items()):
+        msg = (
+            "[dmp] takes a discrete table of n_basis, stiffness, alpha_e, phase_end, and step, and a rhythmic"
+            " table of n_basis, alpha_z, alpha_e, width_factor, and step"
+        )
+        raise ValueError(msg)
+    models: list[TaskDmps] = []
+    for setup, cycle in zip(setups, cycles, strict=True):
+        form = "discrete" if cycle is None else "rhythmic"
+        if form not in table:
+            msg = f"[dmp] needs a {form} table for the {'reach' if cycle is None else 'periodic task'} the ESN has"
+            raise ValueError(msg)
+        values = table[form]
+        n_basis, alpha_e, step = int(values["n_basis"]), float(values["alpha_e"]), float(values["step"])
+        if cycle is None:
+            stiffness, phase_end = float(values["stiffness"]), float(values["phase_end"])
+            models.append(
+                {
+                    name: fit_discrete_dmp(q, dt, n_basis, stiffness, alpha_e, phase_end, step)
+                    for name, q in setup.demos.items()
+                }
+            )
+            continue
+        (q,) = setup.demos.values()
+        (hand,) = setup.demo_hands.values()
+        loops = taught_loops(hand, cycle.center)
+        alpha_z, width_factor = float(values["alpha_z"]), float(values["width_factor"])
+        models.append(fit_rhythmic_dmp(q, dt, loops, cycle.period, n_basis, alpha_z, alpha_e, width_factor, step))
+    return models
+
+
+def seds_models(table: dict[str, Any], setups: list[Setup], cycles: list[Cycle | None], dt: float) -> list[Seds]:
+    """Each task's SEDS model, by a ``[seds]`` table: ``components``, the fit's values, and ``shift_deg``, optional.
+
+    Each task's takes, sampled every ``dt``, are fitted with ``components`` Gaussians
+    and the fit's values ``epsilon``, ``seed``, ``kmeans_steps``,
+    ``em_regularization``, ``em_tolerance``, ``em_steps``, and ``lbfgs_steps`` (see
+    :func:`arm_esn_ctrl.seds.fit_seds`). SEDS has one attractor: ``shift_deg``
+    maps the names of takes, such as ``demo_03_filtered``, to the angles (deg, one per
+    joint) added to them first, whole turns that bring their end to where the others
+    end; it applies to the takes of that name of every task.
+
+    Raises
+    ------
+    ValueError
+        If a task is periodic, which SEDS cannot learn, or ``shift_deg`` names a take
+        no task has.
+    """
+    if set(table) - {"shift_deg"} != {"components", *SEDS_FIT}:
+        msg = f"[seds] takes components, {', '.join(SEDS_FIT)}, and, optionally, shift_deg"
+        raise ValueError(msg)
+    if any(cycle is not None for cycle in cycles):
+        msg = "SEDS learns point attractors only: the ESN has a periodic task, which [seds] cannot fit"
+        raise ValueError(msg)
+    shifts = table.get("shift_deg", {})
+    unknown = set(shifts) - {name for setup in setups for name in setup.demos}
+    if unknown:
+        msg = f"[seds] shift_deg names takes the ESN was not trained on: {', '.join(sorted(unknown))}"
+        raise ValueError(msg)
+    components = int(table["components"])
+    fit = {name: kind(table[name]) for name, kind in SEDS_FIT.items()}
+    return [
+        fit_seds([q + np.radians(shifts.get(name, 0.0)) for name, q in setup.demos.items()], dt, components, **fit)
+        for setup in setups
+    ]
+
+
+# The values of ``[seds]`` that fit SEDS besides its number of components, and their types.
+SEDS_FIT: dict[str, type] = {
+    "epsilon": float,
+    "seed": int,
+    "kmeans_steps": int,
+    "em_regularization": float,
+    "em_tolerance": float,
+    "em_steps": int,
+    "lbfgs_steps": int,
+}
 
 
 def print_taught_loop(setup: Setup, cycle: Cycle, period: float) -> None:

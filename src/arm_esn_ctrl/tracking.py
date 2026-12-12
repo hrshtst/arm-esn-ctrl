@@ -19,7 +19,7 @@ gains scale each joint's by its own inertia, or, with ``mass_matrix``, are the w
 mass matrix scaled (see :func:`tracking_gains`), for an arm whose joints couple
 strongly.
 
-There are three sources:
+There are five sources:
 
 - :class:`EsnSource`: the ESN, driven by the measured joint angles. If the arm
   tracked its reference perfectly, the ESN would generate its autonomous run of
@@ -30,6 +30,12 @@ There are three sources:
   ahead of the arm's progress along it (the progress-based baseline): it waits for
   a held arm, and falls back, at the demonstration's pace, with an arm pushed back
   along the path.
+- :class:`DmpSource`: dynamic movement primitives (see :mod:`arm_esn_ctrl.dmp`), a
+  discrete DMP of the take that starts nearest for a reach and a rhythmic DMP for a
+  periodic motion, each running on its own state and slowing its phase while the arm
+  lags it.
+- :class:`SedsSource`: a SEDS model (see :mod:`arm_esn_ctrl.seds`), a velocity field
+  fed the measured joint angles, whose one attractor is the target.
 
 All start alike. The arm holds its start posture for the ESN's warm-up, during
 which the ESN is driven by the measured (held) posture, and the task starts at
@@ -59,7 +65,9 @@ from skelarm import (
 from skelarm.dynamics import StopModel
 
 from arm_esn_ctrl.demonstrations import load_joint_angles
+from arm_esn_ctrl.dmp import DiscreteDmp, RhythmicDmp, discrete_advance, rhythmic_advance
 from arm_esn_ctrl.esn import ReachingEsn
+from arm_esn_ctrl.seds import Seds
 from arm_esn_ctrl.storage import resolve_run_path
 
 # The tracking laws of skelarm that a tracker can use, by their configuration name.
@@ -232,11 +240,127 @@ class EsnSource:
 
     def task_at(self, time: float) -> Any:
         """The scheduled task at ``time`` on the task clock: the last one whose time has come, or else the first."""
-        task = self.schedule[0][1]
-        for start, scheduled in self.schedule[1:]:
-            if start <= time + 1e-9:
-                task = scheduled
-        return task
+        return scheduled_task(self.schedule, time)
+
+
+def scheduled_task(schedule: Sequence[tuple[float, Any]], time: float) -> Any:
+    """The task of a context ``schedule`` at ``time`` on the task clock: the last whose time has come, or the first."""
+    task = schedule[0][1]
+    for start, later in schedule[1:]:
+        if start <= time + 1e-9:
+            task = later
+    return task
+
+
+# A DMP of each task: the discrete DMPs of a reach's takes, by the takes' names, or a periodic motion's rhythmic DMP.
+TaskDmps = dict[str, DiscreteDmp] | RhythmicDmp
+
+
+class DmpSource:
+    """Dynamic movement primitives as the reference generator, each running on its own state.
+
+    ``dmps`` gives each task's DMPs, in the order of the tasks (one for a single
+    task): a reach's discrete DMPs, one for each of its takes by the take's name, or a
+    periodic motion's rhythmic DMP (see :mod:`arm_esn_ctrl.dmp`). Every ``period``
+    (s), the DMP is advanced by a period, its phase slowed while the measured joint
+    angles lag it, and its posture is the reference's.
+
+    A run starts at the arm: with a reach, the DMP of the take that starts nearest the
+    start posture, from y₀ the start posture, v = 0, and s = 1; with a periodic
+    motion, the rhythmic DMP from y the start posture, z = 0, and φ the phase of its
+    loop's sample nearest the start posture (see :meth:`RhythmicDmp.phase_nearest`).
+    Through the warm-up, the source gives the start posture.
+
+    A ``schedule`` of tasks, as :class:`EsnSource`'s by their indices, changes the task
+    during a run: at a change, the new task's DMP takes over from the reference's
+    posture and velocity. With a reach, it is the DMP of the take that starts nearest
+    the arm's posture at the change, from y₀ the reference's posture and s = 1; with a
+    periodic motion, the rhythmic DMP from the phase of its loop's sample nearest the
+    reference's posture. Without a schedule, the first task is run.
+    """
+
+    def __init__(
+        self, dmps: Sequence[TaskDmps], period: float, schedule: Sequence[tuple[float, int]] | None = None
+    ) -> None:
+        self.dmps = list(dmps)
+        self.period = period
+        self.schedule = [(0.0, 0)] if schedule is None else [(float(time), task) for time, task in schedule]
+        self.task = self.schedule[0][1]
+        self.take = ""  # the name of the take whose discrete DMP runs, or empty for a rhythmic DMP
+        self._start = np.zeros(0)
+        self._y = self._v = self._y0 = np.zeros(0)
+        self._phase = 1.0  # s of a discrete DMP, φ of a rhythmic one
+
+    def reset(self, start_q: NDArray[np.float64]) -> None:
+        self._start = np.asarray(start_q, dtype=np.float64).copy()
+        self._begin(self.schedule[0][1], self._start, np.zeros_like(self._start), self._start)
+
+    def next_posture(self, k: int, q: NDArray[np.float64]) -> NDArray[np.float64]:
+        if k < 0:
+            return self._start
+        task = scheduled_task(self.schedule, k * self.period)
+        if task != self.task:
+            self._begin(task, self._y, self._velocity(), q)
+        dmp = self.dmps[self.task]
+        if isinstance(dmp, RhythmicDmp):
+            self._y, self._v, self._phase = rhythmic_advance(dmp, self._y, self._v, self._phase, q, self.period)
+        else:
+            discrete = dmp[self.take]
+            self._y, self._v, self._phase = discrete_advance(
+                discrete, self._y, self._v, self._phase, self._y0, q, self.period
+            )
+        return self._y.copy()
+
+    def _velocity(self) -> NDArray[np.float64]:
+        """The reference's velocity ẏ: v / τ of a discrete DMP, z / τ of a rhythmic one."""
+        dmp = self.dmps[self.task]
+        tau = dmp.tau if isinstance(dmp, RhythmicDmp) else dmp[self.take].tau
+        return self._v / tau
+
+    def _begin(
+        self, task: int, posture: NDArray[np.float64], velocity: NDArray[np.float64], arm: NDArray[np.float64]
+    ) -> None:
+        """Start ``task``'s DMP at the reference's ``posture`` and ``velocity``, a reach's take the nearest ``arm``."""
+        self.task = task
+        dmp = self.dmps[task]
+        if isinstance(dmp, RhythmicDmp):
+            self.take = ""
+            self._phase = dmp.phase_nearest(posture)
+            tau = dmp.tau
+        else:
+            self.take = min(dmp, key=lambda name: float(np.linalg.norm(dmp[name].start - arm)))
+            self._phase = 1.0
+            tau = dmp[self.take].tau
+        self._y, self._y0 = posture.copy(), posture.copy()
+        self._v = tau * velocity
+
+
+class SedsSource:
+    """SEDS as the reference generator, fed the arm's measured joint angles.
+
+    ``models`` gives each task's SEDS model, in the order of the tasks (one for a
+    single task). Every ``period`` (s), the posture for the next period is
+    q + period f(q), with q the measured joint angles and f the model of the task the
+    ``schedule`` gives then, as :class:`DmpSource`'s; without one, the first task's.
+    Through the warm-up, the source gives the start posture.
+    """
+
+    def __init__(
+        self, models: Sequence[Seds], period: float, schedule: Sequence[tuple[float, int]] | None = None
+    ) -> None:
+        self.models = list(models)
+        self.period = period
+        self.schedule = [(0.0, 0)] if schedule is None else [(float(time), task) for time, task in schedule]
+        self._start = np.zeros(0)
+
+    def reset(self, start_q: NDArray[np.float64]) -> None:
+        self._start = np.asarray(start_q, dtype=np.float64).copy()
+
+    def next_posture(self, k: int, q: NDArray[np.float64]) -> NDArray[np.float64]:
+        if k < 0:
+            return self._start
+        model = self.models[scheduled_task(self.schedule, k * self.period)]
+        return q + self.period * model.velocity(q)
 
 
 class ReplaySource:

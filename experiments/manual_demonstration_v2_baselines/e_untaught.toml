@@ -1,0 +1,60 @@
+# E, undisturbed: report 027's ESN #1 (its untaught_robot_esn1.toml), the replay of the
+# take by hand, which goes on without end through its taught loop, and the rhythmic DMP
+# of its taught loops, from the 36 untaught starts, 60 s: claim B5. About 30 minutes,
+# one run after another. See README.md.
+#
+#   uv run python experiments/robot_esn.py experiments/manual_demonstration_v2_baselines/e_untaught.toml
+
+[esn]
+# A trained ESN: esn.toml in a run directory of experiments/autonomous_esn.py, relative
+# to the storage root.
+model = "results/manual_demonstration_v2_periodic/20261119-124535-esn1_lr0.055_sr1.05_is0.5_ridge10_seed1/esn.toml"
+
+[tracker]
+# The consistent search's tracker (report 017): joint PD at omega = 20 rad/s and a
+# damping ratio of 0.4, given the reference's velocity, its torque computed every 10 ms
+# and held between. Its gains are set where the take of reports 005 to 020 ends,
+# whatever takes the ESN was trained on, so that every ESN is tracked alike.
+laws = ["pd"]
+omegas = [20.0]
+dampings = [0.4]
+acceleration_filter = 0.02  # time constant of the low-pass filter on the reference acceleration (s)
+reference_velocity = true
+control_period = 0.01  # the torque is computed this often and held between (s); the simulation step is 2 ms
+gains_from = "results/demonstrations/20261008-170034-reach_manual_v2/demo_00_filtered.sklog.npz"
+
+[dmp]
+# The DMP arm, fitted to the ESN's takes at the start of the run (robot_esn.dmp_models),
+# with phase stopping by alpha_e (rad^-2). Its settings are the grid's first until the
+# search has run.
+
+[dmp.rhythmic]
+# The ellipse: the rhythmic DMP of the take's taught loops.
+n_basis = 10       # set from e_dmp_search.toml's run
+alpha_z = 10.0     # set from e_dmp_search.toml's run
+alpha_e = 10.0     # rad^-2; set from e_dmp_search.toml's run
+width_factor = 2.5  # the basis functions' width h is this many times their number
+step = 0.001        # the DMP's state is integrated by Euler's method in steps this long (s)
+
+[evaluation]
+duration = 60.0           # task (s), after the warm-up: about 12 taught periods
+# A run cycles if, over its last cycle_periods taught periods, the hand's angle about
+# the curve's center grows by cycle_turns turns, five at the taught pace, and the RMS
+# of its distance from the curve, the ellipse itself, is at most curve_tolerance,
+# stage 1's goal radius.
+curve_tolerance = 0.02    # m
+cycle_periods = 5
+cycle_turns = [4.0, 6.0]  # the least and the most
+start_offsets_deg = []    # not from the take's own start, but from the untaught starts alone
+
+[evaluation.extra_starts]
+# hand_esn.toml's 36 untaught starts, stage 1's (deg): hand positions spread evenly over
+# the workspace, joint 2 positive.
+untaught = [
+  [27.0, 60.0], [47.0, 60.0], [67.0, 60.0], [87.0, 60.0], [107.0, 60.0], [127.0, 60.0],
+  [147.0, 60.0], [167.0, 60.0], [-173.0, 60.0], [-153.0, 60.0], [-133.0, 60.0], [-113.0, 60.0],
+  [-93.0, 60.0], [-73.0, 60.0], [-53.0, 60.0], [-33.0, 60.0], [-13.0, 60.0], [7.0, 60.0],
+  [17.0, 109.0], [47.0, 109.0], [77.0, 109.0], [107.0, 109.0], [137.0, 109.0], [167.0, 109.0],
+  [-163.0, 109.0], [-133.0, 109.0], [-103.0, 109.0], [-73.0, 109.0], [-43.0, 109.0], [-13.0, 109.0],
+  [25.0, 146.0], [85.0, 146.0], [145.0, 146.0], [-155.0, 146.0], [-95.0, 146.0], [-35.0, 146.0],
+]

@@ -14,6 +14,7 @@ dependencies = [
     { name = "matplotlib" },
     { name = "numpy" },
     { name = "rclib" },
+    { name = "scipy" },
     { name = "skelarm" },
     { name = "tomli-w" },
 ]
@@ -31,6 +32,7 @@ requires-dist = [
     { name = "matplotlib", specifier = ">=3.10" },
     { name = "numpy", specifier = ">=2.0" },
     { name = "rclib", directory = "third_party/rclib" },
+    { name = "scipy", specifier = ">=1.18" },
     { name = "skelarm", directory = "third_party/skelarm" },
     { name = "tomli-w", specifier = ">=1.2" },
 ]

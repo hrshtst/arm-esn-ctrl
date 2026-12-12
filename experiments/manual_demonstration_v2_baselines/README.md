@@ -222,4 +222,78 @@ it runs. The ESN passes in at least as many runs as the baseline:
 
 ## The configurations and commands
 
-Added with the code, before any run.
+Added with the code, before any run. The searches run first, one after another; the
+setting each chooses is then written into the scenarios' and the fewer takes' runs,
+which hold the grid's first setting until then, each marked as set from its search's
+run.
+
+- **The searches** run with [`sweep_baselines.py`](../sweep_baselines.py). Each copies
+  its task's last search step's takes, tracker, starts, length, and score (its
+  `[demonstrations]`, `[tracker]`, `[evaluation]`, and `[ranking]`), and keeps the
+  ESN's period and warm-up (`[reference]`). `[baseline]` names the baseline, and
+  `[sweep]` its grid, the fewest basis functions or components first, so that the
+  settings that score alike are taken in that order. Each writes `scores.csv`, the
+  best first, `runs.csv`, and `sweep.csv`.
+- **The scenarios** run with [`robot_esn.py`](../robot_esn.py). Each is its report's
+  configuration of ESN #1, the same file but for the baselines' tables, `[dmp]` and
+  `[seds]`, each of which adds its arm: the baseline is fitted at the start of the run
+  to the takes the ESN was trained on, which its run's `config.toml` names, and runs
+  beside the ESN, the replay, and, under R's pushes, the progress replay. Its rows in
+  `metrics.csv` and its lines in the figures over time are the other arms'. Its task
+  follows the context, as the ESN's does, so after a change of context its runs are
+  measured as the ESN's are. S's runs with the context ellipse alone set
+  `start_tasks = ["ellipse"]` in `[evaluation]`: its runs with the context reach alone
+  are R's. S has no `[seds]`: SEDS has no model of the ellipse, and every one of S's own
+  runs has the context ellipse in it.
+- **The fewer takes' runs** run with `sweep_baselines.py`, one setting each: the
+  setting chosen at nine takes, fitted to report 023's takes for one, three, six, and
+  nine takes (`manual_demonstration_v2_many_starts/takes1.toml` to `takes9.toml`),
+  undisturbed, from the 36 unseen starts alone. The ESN's runs beside them are report
+  023's runs of those configurations, from the same starts, read from their `runs.csv`;
+  no ESN is run again.
+- **Variant (b)**, the DMP fed the arm's state, is not built: it is built and run only if
+  variant (a) fails its search.
+- **Fixed in every configuration**, as the sections above fix them, and the same in
+  all of a baseline's (`tests/test_baselines_configs.py`): the discrete DMP's phase
+  falling to 1% at the take's end (`phase_end = 0.01`, α_s = ln 100) and the rhythmic
+  DMP's h = 2.5 N (`width_factor`), both integrated in Euler steps of 1 ms (`step`);
+  SEDS's ε = 10⁻⁶, its k-means from seed 0 for at most 300 steps, its EM adding 10⁻⁶ to
+  the covariances' diagonals and stopping at a gain below 10⁻⁸ or after 500 steps, and
+  L-BFGS for at most 10,000 steps. The forms are the code's
+  ([`dmp.py`](../../src/arm_esn_ctrl/dmp.py),
+  [`seds.py`](../../src/arm_esn_ctrl/seds.py)): D = 2√K, β_z = α_z / 4, the discrete
+  DMP's widths h_i = 1 / (c_{i+1} − c_i)², the last's as the one before, and each A_k
+  starting from its component's regression, its symmetric part's eigenvalues held at
+  or below −10⁻³. The rhythmic DMP starts at the phase of the sample nearest the start
+  posture of the mean of the resampled taught loops.
+
+The times are estimates from shortened dry runs, scaled to the full runs; the scenarios run one process each.
+
+| Claim | Configuration | What it runs |
+| --- | --- | --- |
+| search | `r_dmp_search.toml` | R's discrete DMP, the 27 settings of the grid, each from the nine takes' starts and the 36 untaught, 24 s, 45 runs a setting; about 5 minutes with 30 workers |
+| search | `t_dmp_search.toml` | T's discrete DMP, the 27 settings, each with each target's context from its nine takes' starts and the 36 untaught, 24 s, 135 runs a setting; about 20 minutes with 30 workers |
+| search | `e_dmp_search.toml` | E's rhythmic DMP, the 27 settings, each from the eight starts on the curve and the 36 untaught, 40 s, 44 runs a setting; about 8 minutes with 30 workers |
+| search | `r_seds_search.toml` | R's SEDS, the five numbers of components, takes 03 and 04 shifted a turn up, each from the nine takes' starts and the 36 untaught, 24 s; about 10 minutes with 30 workers |
+| search | `t_seds_search.toml` | T's SEDS, a model for each target with the same number of components, the five numbers, each with each target's context from its nine takes' starts and the 36 untaught, 24 s; about 30 minutes with 30 workers |
+| B1, B7 | `r_undisturbed.toml` | R: the ESN, the replay, the discrete DMP, and SEDS, undisturbed, from the nine takes' starts and the 36 unseen, 24 s; about 20 minutes |
+| B2 | `r_pushes1x.toml`, `r_pushes2x.toml`, `r_pushes4x.toml` | R: the same and the progress replay, under report 007's pushes at their forces, at twice, and at four times, from the nine takes' starts, 60 s; about 15 minutes each |
+| B3 | `t_undisturbed.toml` | T: the ESN, the replay, the discrete DMP, and SEDS, undisturbed, with each target's context from its nine takes' starts and from the 36 unseen, 24 s; about an hour |
+| B4 | `t_switch_to_a.toml`, `t_switch_to_b.toml`, `t_switch_to_c.toml` | T: the same, from each take's start with its target's context, changed at 16 s to A, B, or C, 40 s; about 16 minutes each |
+| B4 | `t_switch_early_to_a.toml`, `t_switch_early_to_b.toml`, `t_switch_early_to_c.toml` | T: the same with the change at 4 s, 28 s; about 12 minutes each |
+| B5 | `e_undisturbed.toml` | E: the ESN, the replay, and the rhythmic DMP, undisturbed, from the eight starts on the curve, 120 s; about 20 minutes |
+| B5 | `e_untaught.toml` | E: the same from the 36 untaught starts, 60 s; about 30 minutes |
+| B6 | `e_pushes1x.toml`, `e_pushes2x.toml`, `e_pushes4x.toml` | E: the same under report 007's pushes at 1, 2, and 4 times their forces, from the eight starts on the curve, 80 s; about 15 minutes each |
+| B6 | `e_block.toml` | E: the same with the tip held from 10 s to 13 s, from the eight starts on the curve, 60 s; about 10 minutes |
+| B7 | `s_ellipse.toml` | S: the ESN, the replay, and the DMP, with the context ellipse from the eight starts on the curve and the 36 untaught, 60 s; about 45 minutes |
+| B7 | `s_to_reach.toml` | S: the same with the context ellipse, changed to reach at 16 s, from the eight starts on the curve, 40 s; about 4 minutes |
+| B7 | `s_to_ellipse.toml` | S: the same with the context reach, changed to ellipse at 20 s, from the nine reach takes' starts, 60 s; about 7 minutes |
+| B7 | `s_back_and_forth.toml` | S: the same with the context ellipse, reach at 16 s, ellipse at 36 s, and reach at 76 s, from the eight starts on the curve, 100 s; about 10 minutes |
+| fewer takes | `takes1_dmp.toml`, `takes3_dmp.toml`, `takes6_dmp.toml`, `takes9_dmp.toml` | R's discrete DMP of take 00, takes 00, 02, and 04, takes 00 to 05, and all nine, at the setting chosen at nine, from the 36 unseen starts, 24 s; about 4 minutes each with 30 workers |
+| fewer takes | `takes1_seds.toml`, `takes3_seds.toml`, `takes6_seds.toml`, `takes9_seds.toml` | R's SEDS fitted to the same takes, at the number of components chosen at nine, from the 36 unseen starts, 24 s; about 4 minutes each with 30 workers |
+
+```bash
+uv run python experiments/sweep_baselines.py experiments/manual_demonstration_v2_baselines/<search>.toml --workers 30
+uv run python experiments/robot_esn.py experiments/manual_demonstration_v2_baselines/<scenario>.toml
+uv run python experiments/sweep_baselines.py experiments/manual_demonstration_v2_baselines/takes<n>_<baseline>.toml --workers 30
+```

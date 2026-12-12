@@ -175,6 +175,7 @@ from arm_esn_ctrl.storage import resolve_run_path, start_run
 from arm_esn_ctrl.sweeps import score_cycles, score_settings, score_tasks, summarize_seeds, sweep_combinations
 from arm_esn_ctrl.tracking import (
     EsnSource,
+    ReferenceSource,
     TrackerConfig,
     gains_posture,
     nearest_demonstration,
@@ -453,19 +454,25 @@ def sweep_combination(context: Context, combination: dict[str, Any]) -> tuple[di
     esn = ReachingEsn(EsnConfig(**(context.config["esn"] | combination)))
     trajectories, contexts = training_set(context.setups, context.names)
     esn.fit(trajectories, contexts, context.names or None)
-    runs = [run for task in range(len(context.setups)) for run in task_runs(context, esn, task)]
+    runs = []
+    for task in range(len(context.setups)):
+        source = EsnSource(esn, [(0.0, task)] if context.names else None)
+        runs += task_runs(context, source, task, esn.config.dt, esn.config.warmup_steps)
     summary = summarize(runs, context.settings, len(context.spans))
     periodic = any(cycle is not None for cycle in context.cycles)
     return combination | summary | (summarize_cycles(runs) if periodic else {}), runs
 
 
-def task_runs(context: Context, esn: ReachingEsn, task: int) -> list[dict[str, Any]]:
-    """Run the trained ESN from every start posture of the task ``task`` with every tracker setting.
+def task_runs(
+    context: Context, source: ReferenceSource, task: int, period: float, warmup_steps: int
+) -> list[dict[str, Any]]:
+    """Run a reference ``source`` from every start posture of the task ``task`` with every tracker setting.
 
-    An ESN of several tasks is given that task's context from the warm-up on, and
-    its runs last as long as that task's evaluation says and are measured against
-    that task's target and takes, or its curve; each run then has the task's name as
-    its ``task``. Returns the runs' metrics, one dict a run.
+    The source, such as the trained ESN with that task's context from the warm-up on,
+    gives a posture every ``period`` (s), after a warm-up of ``warmup_steps`` periods.
+    Its runs last as long as that task's evaluation says and are measured against that
+    task's target and takes, or its curve; of several tasks, each run then has the
+    task's name as its ``task``. Returns the runs' metrics, one dict a run.
     """
     setup, simulator, settings = context.setups[task], context.simulators[task], context.settings
     evaluation, cycle = context.evaluations[task], context.cycles[task]
@@ -474,18 +481,17 @@ def task_runs(context: Context, esn: ReachingEsn, task: int) -> list[dict[str, A
     tolerance = evaluation.get("return_tolerance", RETURN_TOLERANCE)
     ringing = ringing_settings(evaluation)
     following = evaluation.get("following_window", FOLLOWING_WINDOW)
-    schedule = [(0.0, task)] if context.names else None
     runs = []
     for setting in settings:
         tracker_config, gains = context.trackers[setting.name]
         for i, start in enumerate(setup.starts):
             log = track(
                 posed(setup.skeleton, start.q),
-                EsnSource(esn, schedule),
+                source,
                 tracker_config,
                 gains,
-                period=esn.config.dt,
-                warmup_steps=esn.config.warmup_steps,
+                period=period,
+                warmup_steps=warmup_steps,
                 duration=duration,
                 dt=simulator["dt"],
                 enforce_limits=simulator.get("enforce_limits", True),
@@ -501,7 +507,7 @@ def task_runs(context: Context, esn: ReachingEsn, task: int) -> list[dict[str, A
                 log,
                 i,
                 setup,
-                esn.config.dt,
+                period,
                 window,
                 context.start_spans[task][i],
                 tolerance,
@@ -509,7 +515,7 @@ def task_runs(context: Context, esn: ReachingEsn, task: int) -> list[dict[str, A
                 following,
                 cycle,
             )
-            hand = endpoint_positions(setup.skeleton, task_joint_angles(log, esn.config.dt, duration))
+            hand = endpoint_positions(setup.skeleton, task_joint_angles(log, period, duration))
             failed = not metrics["success"] or metrics["hold_observed_s"] < setup.hold - 1e-9
             if cycle is not None:  # a periodic task's run fails if it does not cycle
                 failed = not metrics["cycles"]

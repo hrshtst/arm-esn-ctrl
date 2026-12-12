@@ -21,6 +21,7 @@ it and at about the taught pace, by its end.
 
 from __future__ import annotations
 
+import itertools
 from collections.abc import Sequence
 
 import numpy as np
@@ -469,6 +470,19 @@ def taught_loop(q: NDArray[np.float64], points: NDArray[np.float64], center: Arr
         raise ValueError(msg)
     first, later = ends[0], np.array(ends[1:])
     return first, int(later[np.argmin(np.linalg.norm(q[later] - q[first], axis=1))])
+
+
+def taught_loops(points: NDArray[np.float64], center: ArrayLike) -> list[tuple[int, int]]:
+    """Return the taught loops of a periodic take: each whole loop after the first, as its first and last sample.
+
+    ``points`` are the take's hand positions, going around ``center``. Its loops end
+    as in :func:`loop_periods`, each at the sample nearest where its whole turn is
+    complete, as :func:`taught_loop` takes them; each taught loop runs from the end of
+    the one before to its own. The first loop holds the start from rest, so it is left
+    out, as :func:`taught_period` leaves it out.
+    """
+    ends = [i - 1 if fraction < 0.5 else i for i, fraction in _loop_ends(points, center)]
+    return list(itertools.pairwise(ends))
 
 
 def _loop_ends(points: NDArray[np.float64], center: ArrayLike) -> list[tuple[int, float]]:

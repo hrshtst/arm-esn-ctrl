@@ -12,6 +12,7 @@ dependencies = [
   "numpy>=2.0",
   # Built from the pinned submodules (see [tool.uv.sources]).
   "rclib",
+  "scipy>=1.18",
   "skelarm",
   "tomli-w>=1.2",
 ]
