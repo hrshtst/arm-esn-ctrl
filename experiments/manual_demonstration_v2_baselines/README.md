@@ -163,6 +163,35 @@ starts and from the 36 untaught starts, never from the unseen starts.
   without α_e, and it runs in every scenario of that task, beside variant (a). Both are
   reported.
 
+### The searches' outcome
+
+Added after the searches, 2026-12-12. Each run is in the storage root under
+`results/manual_demonstration_v2_baselines/`.
+
+| Baseline | Run | Chosen | Its runs that pass | Median detour ratio or curve RMS |
+| --- | --- | --- | --- | --- |
+| R, discrete DMP (a) | `20261212-221239-r_dmp_search` | N 30, K 450, α_e 1000 | 39 of 45 | 1.058 |
+| T, discrete DMP (a) | `20261212-222106-t_dmp_search` | N 10, K 450, α_e 1000 | 126 of 135 | 1.081 |
+| E, rhythmic DMP (a) | `20261212-224623-e_dmp_search` | N 100, α_z 10, α_e 1000 | 44 of 44 | 10.23 mm |
+| R, SEDS | `20261212-230114-r_seds_search` | K 6 | 45 of 45 | 1.098 |
+| T, SEDS | `20261212-230537-t_seds_search` | K 6 | 126 of 135 | 1.029 |
+| R, discrete DMP (b) | `20261212-233243-r_dmp_b_search` | N 100, K 150 | 0 of 45 | 1.032 |
+| T, discrete DMP (b) | `20261212-233925-t_dmp_b_search` | N 30, K 450 | 2 of 135 | 1.050 |
+
+- **Variant (a) of the discrete DMP fails on R and on T,** so variant (b) was searched.
+  The six runs of R's chosen setting that fail all arrive, leave the 20 mm within the
+  2 s after, and end within 13 mm of the target.
+- **Variant (b) does not reach the target with this tracker.** Its reference is the
+  arm's posture advanced by the DMP for one 10 ms period from the arm's own state, so
+  it leads the arm by little more than the arm's own motion over 10 ms, and the
+  tracker turns little of it into acceleration. The arm creeps, while the phase runs
+  on without the arm and falls to 1% at the take's length. In a dry run from R's
+  starts its hand moved at 0.04 m/s at most. Its chosen settings are those the rule
+  gives, by the detour ratio of the runs that arrive, and it runs in the scenarios as
+  the rule says.
+- **E's rhythmic DMP:** every setting cycles in all 44 runs, so the curve RMS decides;
+  N 100 and N 30 differ by 0.001 mm.
+
 ## The scenarios
 
 Each scenario is its report's, from the same starts, for as long, with the same
