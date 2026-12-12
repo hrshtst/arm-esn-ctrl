@@ -54,6 +54,7 @@ CHOSEN_DISCRETE = {
     "r": {"n_basis": 30, "stiffness": 450.0, "feedback": "phase_stopping", "alpha_e": 1000.0},
     "t": {"n_basis": 10, "stiffness": 450.0, "feedback": "phase_stopping", "alpha_e": 1000.0},
 }
+CHOSEN_STATE = {"r": {"n_basis": 100, "stiffness": 150.0}, "t": {"n_basis": 30, "stiffness": 450.0}}  # variant (b)
 CHOSEN_RHYTHMIC = {"n_basis": 100, "alpha_z": 10.0, "alpha_e": 1000.0}
 CHOSEN_COMPONENTS = 6  # R's and T's
 # Takes 03 and 04 of the reach end with joint 1 at -246 deg, a whole turn below the others.
@@ -137,6 +138,8 @@ def test_the_scenarios_and_the_fewer_takes_runs_hold_the_settings_the_searches_c
         if task in "rts":
             chosen = CHOSEN_DISCRETE["r" if task == "s" else task]
             assert {key: config["dmp"]["discrete"][key] for key in chosen} == chosen
+            state = CHOSEN_STATE["r" if task == "s" else task]
+            assert {key: config["dmp_b"]["discrete"][key] for key in state} == state
         if task in "es":
             assert {key: config["dmp"]["rhythmic"][key] for key in CHOSEN_RHYTHMIC} == CHOSEN_RHYTHMIC
         if task in "rt":
