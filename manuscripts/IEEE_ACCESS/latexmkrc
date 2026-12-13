@@ -1,0 +1,11 @@
+# The build of the draft: pdfLaTeX and BibTeX, everything in build/, the template's
+# class, fonts, and style files from style/.
+$pdf_mode = 1;
+$pdflatex = "pdflatex -interaction=nonstopmode -file-line-error %O %S";
+$out_dir = 'build';
+$bibtex_use = 2;
+ensure_path('TEXINPUTS', './style//');
+ensure_path('BSTINPUTS', './style//');
+ensure_path('TFMFONTS', './style//');
+ensure_path('T1FONTS', './style//');
+ensure_path('TEXFONTMAPS', './style//');
