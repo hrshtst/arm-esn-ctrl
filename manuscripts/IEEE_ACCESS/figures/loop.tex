@@ -1,0 +1,6 @@
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{loop.pdf}
+\caption{The closed loop. Offline (dashed), ridge regression fits the linear readout $\bm{W}^{\mathrm{out}}$ to the demonstrations; the reservoir weights $\bm{W}$ and $\bm{W}^{\mathrm{in}}$ are random and stay fixed. Online, every $\Delta = 10$~ms, the reservoir is fed the arm's measured joint angles $\bm{q}$, each normalized by the range the joint covers in the demonstrations, a bias, and, for the ESNs of two or three tasks, the one-hot context $\bm{c}$. The readout gives the next reference $\bm{q}^{\mathrm{ref}}_{k+1}$. The reference moves in a straight line from $\bm{q}^{\mathrm{ref}}_{k}$ to $\bm{q}^{\mathrm{ref}}_{k+1}$ over the period, which gives its velocity $\dot{\bm{q}}^{\mathrm{ref}}$. The joint PD tracker computes the torque $\bm{\tau}$ from the reference and the arm's state every 10~ms and holds it in between; the arm is simulated every 2~ms.}
+\label{fig:loop}
+\end{figure}

@@ -1,3 +1,16 @@
 \section{Conclusion}
 \label{sec:conclusion}
-To be written.
+An echo state network placed in the loop of a simulated two-link arm, fed the measured joint
+angles and a context, and trained by ridge regression on a few hand-taught takes, learned
+closed-loop neural attractors from demonstration: a point attractor reached from starts across
+the workspace, point attractors selected by context, a limit cycle, and a point attractor and a
+cycle in one network. The arm did each task from unseen starts and after pushes, a held hand,
+and changes of context. The analysis of the closed loop found the attractors the takes
+implied, a neutral phase along the cycle, and a context that switches between attractors
+without blending them. Against discrete and rhythmic dynamic movement primitives and the
+stable estimator of dynamical systems, each built for one kind of motion, the network passed
+about as many runs on each task, with one exception, using one kind of model and one training
+for all four tasks. Its costs are large torques at the first step from far starts, slower
+joining after a change, and attractors that are found by selection rather than guaranteed.
+Training rules that shape the closed-loop attractor, limits on the first reference step, and a
+physical arm with more joints are the next steps.

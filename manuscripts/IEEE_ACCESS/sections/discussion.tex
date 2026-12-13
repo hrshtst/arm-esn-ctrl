@@ -1,3 +1,63 @@
 \section{Discussion}
 \label{sec:discussion}
-To be written.
+
+\subsection{What the Closed Loop Adds}
+The network is fed the arm's measured posture, so what it learns is an attractor of the
+network and the arm together. Section~\ref{sec:analysis} found that attractor where the takes
+put it: a fixed point at each taught target, and a cycle along the ellipse. Two behaviours of
+Section~\ref{sec:results} follow from this. First, the reference starts from wherever the arm
+is, so the arm reaches from starts no take began at, and the cycle is joined from inside and
+outside the ellipse. Second, a push or a held hand moves the reference with the arm instead
+of leaving it behind. The ellipse's phase is neutral, so after a disturbance the arm resumes
+the motion from the place it was sent to; it keeps the place, not the time. The replay, a
+time-indexed reference, does the opposite: it pulls the arm back to where the take is at that
+moment, with large torques when the arm is far from it.
+
+The same property has a cost. Because the reference follows the pushed arm, a push sends the
+hand farther than under the replay or the discrete DMP with phase stopping, and from far starts
+the first reference step is large: from the grid's rest postures the median peak torque was
+58 to 114~N\,m for the reaches and about 250 to 310~N\,m for the ellipse, nearly all in the
+first 10~ms. A real arm would need the reference or the torque limited at the start.
+
+\subsection{Generality Rather Than Per-Task Superiority}
+On no task was the network clearly better than the method built for it. SEDS reached R's
+target from as many starts, and from two more than S under the context reach; the rhythmic DMP
+returned to the ellipse faster after a push; the hand-written switch of the DMPs joined the
+ellipse sooner after a change. What the network offers is that the four tasks needed nothing
+task-specific: the same kind of model, the same training by ridge regression, and the task set
+by a context input (Table~\ref{tab:told}). The baselines needed the kind of model chosen for
+each task, one model for each take or each target, a switch between kinds written by hand,
+and, for the ellipse, a method other than SEDS. The fewer-takes runs on R suggest that the
+network also needs fewer takes, but they are one task, five reservoirs against one fit of each
+baseline, at settings chosen with nine takes, so we read them as a trend.
+
+\subsection{Limitations}
+\begin{itemize}
+\item \emph{The attractors are learned and selected.} Each network was chosen by a search on
+the robot, scored on the task, among random reservoirs. The training gives no guarantee that
+the attractor exists or attracts; SEDS gives one by construction. Here the attractors were
+found afterwards, by analysis and by runs from 1,620 rest postures per context, and the
+outcome varied with the reservoir's random seed. A training rule that shapes the closed-loop attractor directly would
+remove the selection step.
+\item \emph{Simulation only.} The arm is a planar two-link arm without gravity, friction, joint
+limits, or sensor noise, and the takes were taught by dragging the simulated arm's hand. A
+physical arm, with more joints and measured noise, remains to be tested.
+\item \emph{Postures, not hand positions.} The network learns joint angles. Joint~1 at
+114$^\circ$ and $-246^\circ$ puts the hand at the same place; the measures count both as the
+target, but the network has a fixed point at each, and a push can move R's arm from one to the
+other.
+\item \emph{The combined network is weaker.} S failed two of 45 reaches that R passed, and its
+cycle missed the analysis's threshold for a neutral phase.
+\item \emph{The context selects; it does not interpolate.} Between two taught contexts the arm
+rests at postures no take reaches. New targets need new takes and a new readout.
+\item \emph{The baselines' scope.} The DMP fed the arm's state failed with this tracker; another
+tracker or look-ahead might change that. The baselines' searches were small, as were the
+network's.
+\end{itemize}
+
+\subsection{Relation to Motor Neuroscience}
+A fixed random recurrent network with trained linear output is close to how the cerebellum has
+been modelled as a reservoir, and attractors of a loop through the body echo the view that
+motor commands are generated together with the limb's state. We take this as motivation only.
+Nothing in this study tests a biological claim: the network is a rate model, trained offline by
+ridge regression, and the arm is simulated.

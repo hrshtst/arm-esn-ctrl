@@ -1,9 +1,374 @@
-% References of the draft.
+% References of the draft. Each entry was checked against its DOI record (Crossref) or
+% its publisher's page; the sub-agent's report lists the source of each.
+
+% Reservoir computing.
+
 @techreport{jaeger2001echo,
   author      = {Herbert Jaeger},
-  title       = {The ``echo state'' approach to analysing and training recurrent neural networks},
+  title       = {The `echo state' approach to analysing and training recurrent neural networks},
   institution = {German National Research Center for Information Technology},
-  address     = {Bonn, Germany},
-  number      = {GMD Report 148},
+  type        = {GMD Report},
+  number      = {148},
   year        = {2001}
+}
+
+@article{jaeger2004harnessing,
+  author  = {Herbert Jaeger and Harald Haas},
+  title   = {Harnessing nonlinearity: Predicting chaotic systems and saving energy in wireless communication},
+  journal = {Science},
+  volume  = {304},
+  number  = {5667},
+  pages   = {78--80},
+  year    = {2004},
+  doi     = {10.1126/science.1091277}
+}
+
+@article{maass2002real,
+  author  = {Wolfgang Maass and Thomas Natschl{\"a}ger and Henry Markram},
+  title   = {Real-time computing without stable states: A new framework for neural computation based on perturbations},
+  journal = {Neural Computation},
+  volume  = {14},
+  number  = {11},
+  pages   = {2531--2560},
+  year    = {2002},
+  doi     = {10.1162/089976602760407955}
+}
+
+@article{lukosevicius2009reservoir,
+  author  = {Mantas Luko{\v{s}}evi{\v{c}}ius and Herbert Jaeger},
+  title   = {Reservoir computing approaches to recurrent neural network training},
+  journal = {Computer Science Review},
+  volume  = {3},
+  number  = {3},
+  pages   = {127--149},
+  year    = {2009},
+  doi     = {10.1016/j.cosrev.2009.03.005}
+}
+
+@incollection{lukosevicius2012practical,
+  author    = {Mantas Luko{\v{s}}evi{\v{c}}ius},
+  title     = {A practical guide to applying echo state networks},
+  booktitle = {Neural Networks: Tricks of the Trade},
+  edition   = {2nd},
+  editor    = {Gr{\'e}goire Montavon and Genevi{\`e}ve B. Orr and Klaus-Robert M{\"u}ller},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {7700},
+  publisher = {Springer},
+  address   = {Berlin, Germany},
+  pages     = {659--686},
+  year      = {2012},
+  doi       = {10.1007/978-3-642-35289-8_36}
+}
+
+@article{tanaka2019recent,
+  author  = {Gouhei Tanaka and Toshiyuki Yamane and Jean Benoit H{\'e}roux and Ryosho Nakane and Naoki Kanazawa and Seiji Takeda and Hidetoshi Numata and Daiju Nakano and Akira Hirose},
+  title   = {Recent advances in physical reservoir computing: A review},
+  journal = {Neural Networks},
+  volume  = {115},
+  pages   = {100--123},
+  year    = {2019},
+  doi     = {10.1016/j.neunet.2019.03.005}
+}
+
+@article{sussillo2009generating,
+  author  = {David Sussillo and L. F. Abbott},
+  title   = {Generating coherent patterns of activity from chaotic neural networks},
+  journal = {Neuron},
+  volume  = {63},
+  number  = {4},
+  pages   = {544--557},
+  year    = {2009},
+  doi     = {10.1016/j.neuron.2009.07.018}
+}
+
+@article{sussillo2013opening,
+  author  = {David Sussillo and Omri Barak},
+  title   = {Opening the black box: Low-dimensional dynamics in high-dimensional recurrent neural networks},
+  journal = {Neural Computation},
+  volume  = {25},
+  number  = {3},
+  pages   = {626--649},
+  year    = {2013},
+  doi     = {10.1162/NECO_a_00409}
+}
+
+% Reservoirs for movement and robots.
+
+@article{joshi2005movement,
+  author  = {Prashant Joshi and Wolfgang Maass},
+  title   = {Movement generation with circuits of spiking neurons},
+  journal = {Neural Computation},
+  volume  = {17},
+  number  = {8},
+  pages   = {1715--1738},
+  year    = {2005},
+  doi     = {10.1162/0899766054026684}
+}
+
+@inproceedings{reinhart2009reaching,
+  author    = {R. Felix Reinhart and Jochen J. Steil},
+  title     = {Reaching movement generation with a recurrent neural network based on learning inverse kinematics for the humanoid robot {iCub}},
+  booktitle = {Proc. 9th IEEE-RAS Int. Conf. Humanoid Robots},
+  pages     = {323--330},
+  year      = {2009},
+  doi       = {10.1109/ICHR.2009.5379558}
+}
+
+@inproceedings{wyffels2009design,
+  author    = {Francis Wyffels and Benjamin Schrauwen},
+  title     = {Design of a central pattern generator using reservoir computing for learning human motion},
+  booktitle = {Proc. Advanced Technologies for Enhanced Quality of Life (AT-EQUAL)},
+  pages     = {118--122},
+  year      = {2009},
+  doi       = {10.1109/AT-EQUAL.2009.32}
+}
+
+@article{antonelo2015learning,
+  author  = {Eric Aislan Antonelo and Benjamin Schrauwen},
+  title   = {On learning navigation behaviors for small mobile robots with reservoir computing architectures},
+  journal = {IEEE Transactions on Neural Networks and Learning Systems},
+  volume  = {26},
+  number  = {4},
+  pages   = {763--780},
+  year    = {2015},
+  doi     = {10.1109/TNNLS.2014.2323247}
+}
+
+% Learning from demonstration.
+
+@inproceedings{ijspeert2002movement,
+  author    = {Auke Jan Ijspeert and Jun Nakanishi and Stefan Schaal},
+  title     = {Movement imitation with nonlinear dynamical systems in humanoid robots},
+  booktitle = {Proc. IEEE Int. Conf. Robotics and Automation (ICRA)},
+  volume    = {2},
+  pages     = {1398--1403},
+  year      = {2002},
+  doi       = {10.1109/ROBOT.2002.1014739}
+}
+
+@article{ijspeert2013dynamical,
+  author  = {Auke Jan Ijspeert and Jun Nakanishi and Heiko Hoffmann and Peter Pastor and Stefan Schaal},
+  title   = {Dynamical movement primitives: Learning attractor models for motor behaviors},
+  journal = {Neural Computation},
+  volume  = {25},
+  number  = {2},
+  pages   = {328--373},
+  year    = {2013},
+  doi     = {10.1162/NECO_a_00393}
+}
+
+@inproceedings{hoffmann2009biologically,
+  author    = {Heiko Hoffmann and Peter Pastor and Dae-Hyung Park and Stefan Schaal},
+  title     = {Biologically-inspired dynamical systems for movement generation: Automatic real-time goal adaptation and obstacle avoidance},
+  booktitle = {Proc. IEEE Int. Conf. Robotics and Automation (ICRA)},
+  pages     = {2587--2592},
+  year      = {2009},
+  doi       = {10.1109/ROBOT.2009.5152423}
+}
+
+@article{khansari2011learning,
+  author  = {S. Mohammad Khansari-Zadeh and Aude Billard},
+  title   = {Learning stable nonlinear dynamical systems with {Gaussian} mixture models},
+  journal = {IEEE Transactions on Robotics},
+  volume  = {27},
+  number  = {5},
+  pages   = {943--957},
+  year    = {2011},
+  doi     = {10.1109/TRO.2011.2159412}
+}
+
+@article{argall2009survey,
+  author  = {Brenna D. Argall and Sonia Chernova and Manuela Veloso and Brett Browning},
+  title   = {A survey of robot learning from demonstration},
+  journal = {Robotics and Autonomous Systems},
+  volume  = {57},
+  number  = {5},
+  pages   = {469--483},
+  year    = {2009},
+  doi     = {10.1016/j.robot.2008.10.024}
+}
+
+@incollection{billard2016learning,
+  author    = {Aude G. Billard and Sylvain Calinon and R{\"u}diger Dillmann},
+  title     = {Learning from humans},
+  booktitle = {Springer Handbook of Robotics},
+  edition   = {2nd},
+  editor    = {Bruno Siciliano and Oussama Khatib},
+  publisher = {Springer},
+  address   = {Cham, Switzerland},
+  pages     = {1995--2014},
+  year      = {2016},
+  doi       = {10.1007/978-3-319-32552-1_74}
+}
+
+@article{schaal1999imitation,
+  author  = {Stefan Schaal},
+  title   = {Is imitation learning the route to humanoid robots?},
+  journal = {Trends in Cognitive Sciences},
+  volume  = {3},
+  number  = {6},
+  pages   = {233--242},
+  year    = {1999},
+  doi     = {10.1016/S1364-6613(99)01327-3}
+}
+
+@article{calinon2016tutorial,
+  author  = {Sylvain Calinon},
+  title   = {A tutorial on task-parameterized movement learning and retrieval},
+  journal = {Intelligent Service Robotics},
+  volume  = {9},
+  number  = {1},
+  pages   = {1--29},
+  year    = {2016},
+  doi     = {10.1007/s11370-015-0187-9}
+}
+
+@inproceedings{paraschos2013probabilistic,
+  author    = {Alexandros Paraschos and Christian Daniel and Jan Peters and Gerhard Neumann},
+  title     = {Probabilistic movement primitives},
+  booktitle = {Advances in Neural Information Processing Systems},
+  volume    = {26},
+  year      = {2013}
+}
+
+@article{kober2013reinforcement,
+  author  = {Jens Kober and J. Andrew Bagnell and Jan Peters},
+  title   = {Reinforcement learning in robotics: A survey},
+  journal = {The International Journal of Robotics Research},
+  volume  = {32},
+  number  = {11},
+  pages   = {1238--1274},
+  year    = {2013},
+  doi     = {10.1177/0278364913495721}
+}
+
+@article{levine2016end,
+  author  = {Sergey Levine and Chelsea Finn and Trevor Darrell and Pieter Abbeel},
+  title   = {End-to-end training of deep visuomotor policies},
+  journal = {Journal of Machine Learning Research},
+  volume  = {17},
+  number  = {39},
+  pages   = {1--40},
+  year    = {2016}
+}
+
+% Attractor networks and the neuroscience background.
+
+@article{hopfield1982neural,
+  author  = {J. J. Hopfield},
+  title   = {Neural networks and physical systems with emergent collective computational abilities},
+  journal = {Proceedings of the National Academy of Sciences},
+  volume  = {79},
+  number  = {8},
+  pages   = {2554--2558},
+  year    = {1982},
+  doi     = {10.1073/pnas.79.8.2554}
+}
+
+@article{amari1977dynamics,
+  author  = {Shun-Ichi Amari},
+  title   = {Dynamics of pattern formation in lateral-inhibition type neural fields},
+  journal = {Biological Cybernetics},
+  volume  = {27},
+  number  = {2},
+  pages   = {77--87},
+  year    = {1977},
+  doi     = {10.1007/BF00337259}
+}
+
+@article{khona2022attractor,
+  author  = {Mikail Khona and Ila R. Fiete},
+  title   = {Attractor and integrator networks in the brain},
+  journal = {Nature Reviews Neuroscience},
+  volume  = {23},
+  number  = {12},
+  pages   = {744--766},
+  year    = {2022},
+  doi     = {10.1038/s41583-022-00642-0}
+}
+
+@article{buonomano2009state,
+  author  = {Dean V. Buonomano and Wolfgang Maass},
+  title   = {State-dependent computations: Spatiotemporal processing in cortical networks},
+  journal = {Nature Reviews Neuroscience},
+  volume  = {10},
+  number  = {2},
+  pages   = {113--125},
+  year    = {2009},
+  doi     = {10.1038/nrn2558}
+}
+
+@article{yamazaki2007cerebellum,
+  author  = {Tadashi Yamazaki and Shigeru Tanaka},
+  title   = {The cerebellum as a liquid state machine},
+  journal = {Neural Networks},
+  volume  = {20},
+  number  = {3},
+  pages   = {290--297},
+  year    = {2007},
+  doi     = {10.1016/j.neunet.2007.04.004}
+}
+
+@article{marr1969theory,
+  author  = {David Marr},
+  title   = {A theory of cerebellar cortex},
+  journal = {The Journal of Physiology},
+  volume  = {202},
+  number  = {2},
+  pages   = {437--470},
+  year    = {1969},
+  doi     = {10.1113/jphysiol.1969.sp008820}
+}
+
+@article{albus1971theory,
+  author  = {James S. Albus},
+  title   = {A theory of cerebellar function},
+  journal = {Mathematical Biosciences},
+  volume  = {10},
+  number  = {1--2},
+  pages   = {25--61},
+  year    = {1971},
+  doi     = {10.1016/0025-5564(71)90051-4}
+}
+
+@article{ito2008control,
+  author  = {Masao Ito},
+  title   = {Control of mental activities by internal models in the cerebellum},
+  journal = {Nature Reviews Neuroscience},
+  volume  = {9},
+  number  = {4},
+  pages   = {304--313},
+  year    = {2008},
+  doi     = {10.1038/nrn2332}
+}
+
+@article{wolpert1998internal,
+  author  = {Daniel M. Wolpert and R. Chris Miall and Mitsuo Kawato},
+  title   = {Internal models in the cerebellum},
+  journal = {Trends in Cognitive Sciences},
+  volume  = {2},
+  number  = {9},
+  pages   = {338--347},
+  year    = {1998},
+  doi     = {10.1016/S1364-6613(98)01221-2}
+}
+
+@article{kawato1999internal,
+  author  = {Mitsuo Kawato},
+  title   = {Internal models for motor control and trajectory planning},
+  journal = {Current Opinion in Neurobiology},
+  volume  = {9},
+  number  = {6},
+  pages   = {718--727},
+  year    = {1999},
+  doi     = {10.1016/S0959-4388(99)00028-8}
+}
+
+@book{strogatz2015nonlinear,
+  author    = {Steven H. Strogatz},
+  title     = {Nonlinear Dynamics and Chaos: With Applications to Physics, Biology, Chemistry, and Engineering},
+  edition   = {2nd},
+  publisher = {Westview Press},
+  address   = {Boulder, CO, USA},
+  year      = {2015}
 }

@@ -1,3 +1,269 @@
 \section{Results}
 \label{sec:results}
-To be written.
+The results are organized by the kind of attractor each task asks for: one point
+attractor (R), point attractors selected by the context (T), a limit cycle (E), and both
+in one network (S). Each subsection gives the task's disturbances. The comparison with
+the baselines follows in Section~\ref{sec:results_baselines}. Each count is of the chosen
+ESN's runs, one run per start, in a simulation that repeats exactly.
+Section~\ref{sec:analysis} explains why the systems behave as they do.
+
+\subsection{A Point Attractor from Many Starts (R)}
+\label{sec:results_r}
+\input{figures/reaches}
+
+\textbf{Undisturbed.} From the nine taught starts and from the 36 unseen starts, every run
+of R arrives within 20~mm of the target and holds (45 of 45), as the replay's do
+(Fig.~\ref{fig:reaches}). From the unseen starts the ESN's reference begins at the arm and
+the hand goes nearly straight. Medians over the 36 unseen starts, for the ESN and the
+replay of the nearest take, are a detour ratio of 1.080 against 1.587, a fastest
+reference joint speed of $183^\circ$/s against $2{,}100^\circ$/s, and a largest joint
+torque of 9.6~N\,m against 99.4~N\,m. The replay must jump to its take's start, so its
+speed and torque grow with the distance to it. The ESN's paths are direct from most starts,
+not all: its largest detour ratio is 2.56. From the taught starts, the ESN's hand stays
+within 4.1~mm of its take by the median.
+
+\textbf{Pushes.} Under the three pushes at $1\times$, $2\times$, and $4\times$ their forces,
+the claim fixed before the runs asked for at least as many of the nine runs as the
+replay's to end within 20~mm in runs of 24~s. It failed: 2, 1, and 1 of nine ESN runs
+did, against 9 of 9 for the replay. Most hands were still coming back at 24~s, and the runs
+were lengthened to 60~s after this outcome was seen. Over 60~s all nine runs end within
+20~mm at every size, within 6~mm of the target. The cost is how far a push sends the hand
+(Fig.~\ref{fig:disturbances}). The ESN reads the measured angles, so its reference moves
+with the pushed arm: the following gain, how far the reference moves with the arm, is
+0.94 to 0.96 by the median, against 0 for the replay. The first push takes the hand
+0.20~m off the take's path by the median, against 0.03~m for the replay. The third push,
+4~N for 0.5~s on an arm at rest at the target, sends the hand up to 1.52~m from the target
+at $1\times$, and the ESN then reaches again from there. The hands are in the goal for
+good 6 to 18~s after the third push's onset, against 0.5 to 1.2~s for the replay. Some
+come back the other way around the base and rest at the other winding of joint~1: 2 of the
+nine runs at $1\times$ and 5 at $2\times$ and $4\times$.
+
+\input{figures/disturbances}
+
+\textbf{Fewer takes.} At R's setting, with five reservoirs (seeds 1 to 5) and the 36
+unseen starts (180 runs), the runs that hold are 176, 172, 173, and 179 with one, three,
+six, and nine takes. One take already arrives from nearly everywhere, by going to its
+take's path. The claim fixed before these runs, that the runs that hold do not decrease
+with more takes, failed: they fall from one take to three. What more takes change is how
+the hand gets there. The median detour ratio is 1.52, 1.17, 1.08, and 1.07, the fastest
+reference joint speed $2{,}340$, 317, 227, and $127^\circ$/s, and the largest torque 122.5,
+15.7, 10.6, and 6.5~N\,m.
+
+\subsection{Point Attractors Selected by Context (T)}
+\label{sec:results_t}
+\textbf{Undisturbed.} With the context of each take's target, all 27 runs from the taught
+starts arrive and hold at that target. From the starts that takes to all three targets
+share, the context alone decides where the hand goes. From the 36 unseen starts with each
+context, T holds in 36, 36, and 36 runs at A, B, and C, against the replay's 36, 36, and
+35 (Fig.~\ref{fig:reaches}). Medians over the unseen starts at A, B, and C are a detour
+ratio of 1.152, 1.041, and 1.083 against the replay's 2.161, 1.980, and 1.988, and a largest
+torque of 5.46, 4.57, and 4.24~N\,m against 140.9, 129.4, and 104.7~N\,m. From starts
+far from every take's start the reference does jump. From 11, 8, and 10 of the 36 unseen
+starts at A, B, and C, the fastest reference joint speed exceeds $500^\circ$/s and the
+largest torque 20~N\,m, up to 148.1~N\,m. All these starts are more than $45^\circ$ from
+the start of the nearest take, most with the hand in the lower part of the workspace,
+where no take of T starts.
+
+\input{figures/switching}
+
+\textbf{Changes of context.} With the context changed at 16~s, when the hand rests at its
+first target, the hand arrives and holds at the new target in all 54 runs. The median
+arrival after the change is 5.72 to 9.75~s for the six changes. Changed at 4~s, while
+the hand is on its way, all 54 runs again arrive and hold, after 4.68 to 9.06~s by the
+median; the hand turns toward the new target from where it is
+(Fig.~\ref{fig:switching}). After a change at rest, the nine runs of one change go the
+same way, whatever their start: at rest, the system has forgotten where it started. The
+reference moves faster after a change than in a first reach: its fastest joint speed is
+31 to $110^\circ$/s by the median, against 27 to $37^\circ$/s in the first reach.
+
+\subsection{A Limit Cycle (E)}
+\label{sec:results_e}
+\input{figures/ellipse}
+
+\textbf{Undisturbed.} From the eight starts on the curve, every run of E still cycles at
+the end of 120~s. The hand is 5.11~mm RMS from the ellipse, against 11.03~mm for the
+replay, which repeats the take. The ESN repeats one smooth loop. It keeps what all the
+take's loops share, a pass 13 to 20~mm inside the ellipse at its left end, and none of
+their loop-to-loop wobble. Its loop takes 5.04~s, 1.6\% shorter than the taught period.
+From the 36 untaught starts, every run joins the curve and cycles, after 1.50~s by the
+median and 5.10~s at the latest, against 0.21~s for the replay (Fig.~\ref{fig:ellipse}).
+From the seven other starts on the curve the reference starts gently: $225^\circ$/s and
+5.3~N\,m by the median, against $2{,}680^\circ$/s and 140.3~N\,m for the replay. Away from
+the curve it does not: $2{,}040^\circ$/s and 107~N\,m from the untaught starts, against
+$9{,}000^\circ$/s and 471~N\,m. One take that stays near the curve does not teach how to
+get to it.
+
+\textbf{Pushes.} Under the pushes at every size, all eight runs cycle at the end of 80~s,
+as the replay's do. A push sends the ESN's hand 151, 220, and 173~mm off the curve by the
+median at $1\times$, against 28, 40, and 61~mm for the replay, and up to 722~mm at
+$4\times$ (Fig.~\ref{fig:disturbances}). The hand is back within 20~mm for good 2.0 to
+3.9~s after a push ends by the median, and 5.42~s at the latest. It goes on from where it
+was pushed: the pushes shift it along the curve by a large part of a loop, and the
+replay keeps its time.
+
+\textbf{The block.} With the tip held from 10 to 13~s, all eight runs cycle at the end.
+The ESN's reference waits at the held hand, 14~mm from it by the median, and does not
+move. In the 2~s after the release the largest torque is 1.6~N\,m and the hand goes
+23.9~mm off the curve by the median, against 48.8~N\,m and 106.9~mm for the replay, whose
+reference went on for the 3~s and was 313~mm ahead at the release. The ESN's hand ends
+3.18~s behind its undisturbed run, the hold and a little more: the cycle keeps the place,
+not the time (Section~\ref{sec:analysis_cycle}).
+
+\subsection{Both in One Network (S)}
+\label{sec:results_s}
+\textbf{One context for a whole run.} With the context \emph{ellipse}, S cycles at the end
+from all eight starts on the curve and all 36 untaught starts, 4.06 and 4.05~mm RMS from
+the ellipse by the median, closer than E's 5.11~mm. Its period is 0.994 of the taught
+one. It joins the curve later than E: after 2.29~s from the starts on the curve, where
+E's median is 0.00~s, and after 2.45~s from the untaught starts. With the context
+\emph{reach}, S holds from 43 of the 45 starts (8 of the 9 taught, 35 of the 36 unseen),
+where R and the replay hold from all 45. The claim fixed before the runs asked for all 45
+and fails. In each of the two runs that do not hold, from take 02's start and from an
+unseen start, the hand enters the 20~mm early, leaves it within the 2~s, goes out to 49.9
+and 23.4~mm, and comes back to stay, at 5.86 and 1.69~s. All 45 reaches end within
+5.7~mm of the target. S goes less directly than R, with a median detour ratio of 1.206
+against 1.050, and starts faster, at $416^\circ$/s against $165^\circ$/s by the median.
+S's cycle also fails the stability threshold of the analysis
+(Section~\ref{sec:analysis_cycle}).
+
+\textbf{Changes of context.} Every run with a change does the new task
+(Fig.~\ref{fig:switching}). No take teaches either transition.
+\begin{itemize}
+\item \emph{To the reach} at 16~s: all 8 runs arrive and hold, 14.18~s after the change by
+  the median (11.38 to 15.94~s). The hand first swings away, and its path to the target is
+  7.70 times the straight distance by the median. In the 2~s after the change the
+  reference moves a joint at up to $488^\circ$/s and the torque reaches 25.5~N\,m, where on
+  the ellipse before the change the speed is 27 to $35^\circ$/s.
+\item \emph{To the ellipse} at 20~s: all 9 runs cycle at the end, joining the curve 7.92~s
+  after the change from the seven takes that rest at $114^\circ$ and 7.56~s from the two
+  that rest at $-246^\circ$. From $-246^\circ$, joint~1 turns back nearly a whole turn to
+  where the ellipse was taught, at up to $805^\circ$/s. The seven runs from $114^\circ$ are
+  one run after the change, within $0.21^\circ$.
+\item \emph{Back and forth}, with changes at 16, 36, and 76~s: all 8 runs cycle over the
+  five taught periods before the last change and arrive and hold after it, 11.99~s after
+  the last change.
+\end{itemize}
+
+\subsection{Comparison with the Baselines}
+\label{sec:results_baselines}
+\input{figures/baselines}
+
+Table~\ref{tab:baselines} gives the runs that pass for each claim, B1 to B7, and each arm
+(Fig.~\ref{fig:baselines}). Every claim says that the ESN passes in at least as many runs
+as each baseline. Six claims hold against every baseline. B7 fails against SEDS on the
+reach alone: S holds in 43 of 45 runs and SEDS in 45 of 45. S's two failing runs are those
+of Section~\ref{sec:results_s}; S was not run again.
+
+\begin{table*}[t]
+\caption{Runs that pass, by claim and arm. DMP (a) is the discrete DMP with phase
+stopping, and for E the rhythmic DMP; DMP (b) is the state-fed discrete DMP, and under the
+context \emph{ellipse} of S the rhythmic DMP (a). A dash: the arm does not run or is not
+counted. S's reach alone is set against R's baselines from the same starts. The bold pair
+is the one comparison where the claim fails.}
+\label{tab:baselines}
+\centering
+\begin{tabular}{llrccccc}
+\toprule
+Claim & Task, scenario & Runs & ESN & Replay & DMP (a) & DMP (b) & SEDS \\
+\midrule
+B1 & R, undisturbed & 45 & 45 & 45 & 38 & 0 & 45 \\
+B2 & R, pushes $1\times$ / $2\times$ / $4\times$ & 9 each & 9 / 9 / 9 & 9 / 9 / 9 & 9 / 9 / 9 & 0 / 0 / 0 & 9 / 9 / 9 \\
+B3 & T, undisturbed, to A / B / C & 45 each & 45 / 45 / 45 & 45 / 45 / 44 & 42 / 41 / 43 & 1 / 1 / 0 & 38 / 43 / 45 \\
+B4 & T, change at rest / on the way & 54 each & 54 / 54 & -- & 54 / 52 & 0 / 0 & 54 / 54 \\
+B5 & E, on the curve / untaught & 8 / 36 & 8 / 36 & 8 / 36 & 8 / 36 & -- & -- \\
+B6 & E, pushes $1\times$ / $2\times$ / $4\times$ & 8 each & 8 / 8 / 8 & 8 / 8 / 8 & 8 / 8 / 8 & -- & -- \\
+B6 & E, block & 8 & 8 & 8 & 8 & -- & -- \\
+B7 & S, ellipse alone & 44 & 44 & 44 & 44 & 44 & -- \\
+B7 & S, to reach / to ellipse / back and forth & 8 / 9 / 8 & 8 / 9 / 8 & -- & 7 / 9 / 8 & 0 / 9 / 0 & -- \\
+B7 & S, reach alone & 45 & \textbf{43} & 45 & 38 & 0 & \textbf{45} \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\textbf{Discrete DMP.} The standard DMP with phase stopping, variant (a), fails some
+reaches the ESN does not: 38 of 45 on R, 42, 41, and 43 of 45 on T, 52 of 54 changes on
+the way, and 7 of 8 changes from the ellipse to the reach in S. Most of its failing runs
+reach the target but leave it again within the 2~s. The state-fed variant (b) holds in 0
+of 45 runs on R and 2 of 135 on T. Its reference leads the arm by little more than the
+arm's own motion over 10~ms, and this tracker turns little of that into acceleration, so
+the arm creeps; under the pushes it spins through whole turns. We read this as a property
+of the combination of a state-fed DMP with this tracker, not of the DMP itself: a tracker
+with larger gains or a longer look-ahead might do otherwise, which was not searched.
+
+\textbf{SEDS.} SEDS does R's reach as well as the ESN, 45 of 45, and passes every pushed
+run. On T it holds in 38, 43, and 45 of 45; its seven failures to A all start on the far
+side of the workspace.
+
+\textbf{The ellipse.} The rhythmic DMP cycles in every run, as the ESN does, so B5 and B6
+are ties. The ESN draws the curve closer, 5.11~mm RMS against 10.22~mm: the DMP keeps its
+fitted loop, the mean of the taught loops. The DMP returns sooner after a push, since phase
+stopping holds its reference while the arm is pushed. After the second push at $4\times$
+the hand goes 237~mm off the curve and is back in 0.26~s, against 413~mm and 3.67~s for
+the ESN.
+
+\textbf{What each method is told.} Table~\ref{tab:told} lists what each method needs
+besides the takes. The ESN does the four tasks with one kind of model, a random reservoir
+and a linear readout of the same size, trained the same way, the task chosen by the
+context. The baselines need a kind chosen for each task, one model per take or per target,
+the takes shifted a turn for SEDS, and, on S, a switch written by hand between a discrete
+and a rhythmic DMP. SEDS cannot learn the ellipse. The comparison thus supports the
+ESN's generality, not its superiority on any one task. SEDS ties it on R and beats S on
+the reach alone, and the rhythmic DMP returns faster after a push.
+
+\begin{table}[t]
+\caption{What each method is told. The fit times are medians over each task's scenarios;
+the ESNs' training times were not recorded.}
+\label{tab:told}
+\centering
+\setlength{\tabcolsep}{3pt}
+\footnotesize
+\begin{tabular}{llp{3.0cm}rr}
+\toprule
+Task & Method & Kind chosen and switch written by hand & Params & Fit (s) \\
+\midrule
+R & ESN & none & 1602 & -- \\
+  & DMP (a) & discrete, one per take & 540 & 0.0 \\
+  & DMP (b) & the same, state-fed & 1800 & 1.2 \\
+  & SEDS & point attractor; 2 takes shifted a turn & 59 & 72 \\
+T & ESN & none; context as input & 1602 & -- \\
+  & DMP (a) & discrete, one per take; new target's DMP on a change & 540 & 0.1 \\
+  & DMP (b) & the same, state-fed & 1620 & 0.2 \\
+  & SEDS & one model per target, chosen by the context & 177 & 396 \\
+E & ESN & none & 1602 & -- \\
+  & DMP (a) & rhythmic & 200 & 0.9 \\
+  & SEDS & cannot learn a cycle & -- & -- \\
+S & ESN & none; context as input & 1602 & -- \\
+  & DMP (a) & discrete and rhythmic; switch between them & 740 & 2.0 \\
+  & DMP (b) & discrete (b) and rhythmic (a); switch & 2000 & 10.8 \\
+  & SEDS & cannot learn the ellipse & -- & -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{figures/takes}
+
+\textbf{Fewer takes.} On R's task, from the 36 unseen starts, the five ESNs of R's setting
+trained on one take hold in 176 of 180 runs, 34 to 36 of 36 each. DMP (a) of that take holds
+in 26 of 36 and SEDS fitted to it in 7 of 36 (Fig.~\ref{fig:takes}). With three, six, and
+nine takes, DMP (a) holds in 24, 28, and 29 of 36, SEDS in 32, 31, and 36, and the ESNs
+in 172, 173, and 179 of 180. This suggests that the ESN needs fewer takes to arrive from
+untaught starts, as a trend on one task only. The ESN counts are five reservoirs against
+one fit of each baseline, and the baselines' settings were chosen at nine takes, not at
+each number.
+
+\textbf{The costs.} Three costs of the ESN show against the baselines. First, from far
+starts the ESN's first step is large: a DMP and SEDS start at the arm. On R the largest
+torque is 8.6~N\,m by the median over the 45 runs, against 0.1~N\,m for DMP (a) and
+0.2~N\,m for SEDS. On E from the untaught starts it is 107~N\,m against 5~N\,m for the
+rhythmic DMP. Most of it comes in the first moments, when the reference jumps to the
+ESN's first output (Section~\ref{sec:analysis_basins}). Second, after a change of context
+the ESN joins its new task more slowly than the DMP with its hand-written switch. On S it
+joins the ellipse 7.92~s after the change, against 0.30~s, and arrives at the target
+14.18~s after, against 10.04~s, with a torque of up to 26.1~N\,m against 0.4~N\,m. On T's
+changes the ESN's median arrival, 8.36~s at rest and 6.23~s on the way, lies between
+DMP (a)'s 7.20 and 13.03~s and SEDS's 6.70 and 5.13~s. Third, the reference follows the
+pushed arm, so a push sends the hand far. On R the medians of the hand's largest distance
+from the taught path after the three pushes at $1\times$ are 200, 348, and 626~mm for the
+ESN, against 28, 61, and 98~mm for DMP (a), whose reference waits. SEDS, also fed the arm,
+is sent as far, 683, 831, and 698~mm. The hand comes back in every run, but slowly: it is
+in the goal for good from 28.9~s by the median at $1\times$, against 15.7~s for DMP (a).

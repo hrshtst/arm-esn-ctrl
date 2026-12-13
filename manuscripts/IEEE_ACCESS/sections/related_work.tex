@@ -1,3 +1,102 @@
 \section{Related Work}
 \label{sec:related_work}
-To be written.
+
+\subsection{Learning From Demonstration as Dynamical Systems}
+\label{sec:related_lfd}
+Learning from demonstration lets a person teach a robot by showing the motion rather than
+programming it~\cite{schaal1999imitation,argall2009survey,billard2016learning}. One
+line of work encodes the demonstrated motion as a dynamical system, so that the motion
+is a function of the robot's state and recovers from perturbations. The DMP couples a
+stable linear system with a learned forcing term driven by a phase
+variable~\cite{ijspeert2002movement,ijspeert2013dynamical}. Its discrete form converges
+to a goal, and its rhythmic form, driven by a periodic phase, to a limit cycle. Hoffmann
+et al.~\cite{hoffmann2009biologically} reformulated the discrete DMP so that the goal can
+change during the motion and obstacles can be avoided. A DMP is fitted to one
+demonstration, and slowing or stopping its phase when the tracking error grows is a
+common way to let it wait for a disturbed robot~\cite{ijspeert2013dynamical}. SEDS
+learns a Gaussian mixture model of the velocity as a function of the position, under
+constraints that make the target a globally asymptotically stable
+attractor~\cite{khansari2011learning}. It learns from several demonstrations at once,
+but its model has one point attractor and no cycle. Probabilistic movement
+primitives~\cite{paraschos2013probabilistic} represent a distribution over trajectories,
+and task-parameterized Gaussian mixture models with Gaussian mixture
+regression~\cite{calinon2016tutorial} adapt the motion to task parameters such as
+coordinate frames.
+
+In each of these methods the kind of attractor is fixed by the model's structure: a
+point attractor or a cycle is chosen before learning. A task that combines a reach and a
+periodic motion therefore needs two models and a switch between them written by hand. The
+present work keeps the state-dependent reference of these methods but uses one kind of
+model, whose attractors come from the demonstrations and from a context input rather
+than from a chosen structure.
+
+Deep imitation and reinforcement learning learn general visuomotor
+policies~\cite{levine2016end} and have been applied widely in
+robotics~\cite{kober2013reinforcement}. They typically need many demonstrations or many
+trials on the robot or in simulation. This paper does not compare with them; it targets
+the regime of a few demonstrations, where dynamical-system methods are used.
+
+\subsection{Reservoir Computing and Robot Control}
+\label{sec:related_rc}
+Reservoir computing trains only the readout of a fixed recurrent
+network~\cite{lukosevicius2009reservoir}. The ESN~\cite{jaeger2001echo,jaeger2004harnessing}
+uses a random network of analog units and a linear readout fitted by linear or ridge
+regression, and the liquid state machine~\cite{maass2002real} uses spiking neurons.
+Practical guidance on choosing the reservoir's parameters, such as the spectral radius,
+the leak rate, and the input scaling, is given in~\cite{lukosevicius2012practical}, and
+physical implementations of reservoirs are reviewed in~\cite{tanaka2019recent}. FORCE
+learning~\cite{sussillo2009generating} trains the readout online while it is fed back,
+so that a chaotic network produces stable target patterns. When the readout is fed back
+as an input, a trained ESN becomes an autonomous generator: it can reproduce the
+attractor of a chaotic system~\cite{jaeger2004harnessing}.
+
+Reservoirs have been used to generate movements and to control robots. Joshi and
+Maass~\cite{joshi2005movement} generated arm movements with a spiking reservoir that
+received feedback from the arm. Reinhart and Steil~\cite{reinhart2009reaching} generated
+reaching movements of the humanoid iCub with a recurrent network that learned its inverse
+kinematics. Wyffels and Schrauwen~\cite{wyffels2009design} built a
+central pattern generator from a reservoir trained on human motion data, and Antonelo
+and Schrauwen~\cite{antonelo2015learning} learned navigation behaviors of small mobile
+robots with reservoir architectures. These works show that a reservoir can produce
+motor patterns of one kind. In this paper, an ESN fed the measured joint angles of the
+arm learns point attractors and a cycle with one training method, the task selected by a
+context, and its attractors are analyzed as those of the loop through the arm.
+
+\subsection{Neural Attractors and the Neuroscience Background}
+\label{sec:related_neuro}
+Attractor networks are a classic model of memory and computation in the
+brain~\cite{khona2022attractor}. In the Hopfield network~\cite{hopfield1982neural},
+memories are fixed points stored in symmetric recurrent weights. In neural field
+models~\cite{amari1977dynamics}, lateral inhibition gives localized patterns of activity
+that persist. In both, the attractors are designed or stored in the recurrent weights.
+In the system studied here, the recurrent weights are random and are never trained, and
+the attractors appear only when the reservoir, the tracker, and the arm form a loop. Sussillo
+and Barak~\cite{sussillo2013opening} reverse-engineered trained recurrent networks by
+locating their fixed points and linearizing around them. We read our system in the same
+spirit, with standard tools of nonlinear dynamics~\cite{strogatz2015nonlinear}, but
+apply them to the closed loop through the arm rather than to the network alone.
+
+Reservoir computing was also proposed as a model of the brain. Buonomano and
+Maass~\cite{buonomano2009state} argued that cortical networks compute through their
+state-dependent dynamics, as a reservoir does. In the cerebellum, the granular layer
+expands the mossy-fiber input into many granule cells, and Purkinje cells learn a
+readout under the climbing-fiber signal, as in the Marr--Albus--Ito
+theory~\cite{marr1969theory,albus1971theory,ito2008control}. Yamazaki and
+Tanaka~\cite{yamazaki2007cerebellum} read the granular layer as a liquid state machine.
+The cerebellum is also thought to hold internal models used in motor
+control~\cite{wolpert1998internal,kawato1999internal}. A fixed random expansion with a
+trained linear readout, placed in a sensorimotor loop, is thus a structure with parallels
+in the brain. This analogy is the motivation of the present work only. We make no claim
+that the system studied here is biologically plausible, nor that the brain learns motions
+in this way.
+
+\subsection{Position of This Work}
+\label{sec:related_position}
+Compared with DMPs and SEDS, the present framework uses one kind of model for point
+attractors, cycles, and their combination, with the task chosen by a context input and
+no kind of model chosen or switch written by hand. It does not give the guarantees of
+stability that SEDS gives by construction; stability is examined after training, by
+analysis and by runs. Compared with earlier reservoir-based motion generators, the ESN is
+fed the arm's measured posture, and the object of study is the attractor of the loop
+through the arm. Compared with classic attractor networks, the attractors are learned
+from demonstrations in a random fixed network and exist only with that loop closed.

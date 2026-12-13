@@ -1,3 +1,78 @@
 \section{Introduction}
 \label{sec:introduction}
-To be written~\cite{jaeger2001echo}.
+A robot that learns a motion from a person's demonstration need not be programmed for it.
+For a robot arm, the demonstrations are often few: a person moves the arm, or a stand-in
+for it, a handful of times, and the robot must then do the motion from postures and under
+disturbances that no demonstration showed~\cite{schaal1999imitation,argall2009survey,billard2016learning}.
+A time-indexed reference trajectory replayed from a demonstration does not meet this
+need. When the arm is pushed or held, the reference keeps to its schedule, the tracking
+error grows, and the tracker drives the arm toward where the schedule says it should be.
+
+Learning the motion as a dynamical system avoids this. The reference is then a function
+of the robot's state, so after a disturbance the motion goes on from where the arm is.
+Dynamic movement primitives (DMPs)~\cite{ijspeert2002movement,ijspeert2013dynamical,hoffmann2009biologically},
+the stable estimator of dynamical systems (SEDS)~\cite{khansari2011learning}, probabilistic
+movement primitives~\cite{paraschos2013probabilistic}, and Gaussian mixture
+regression~\cite{calinon2016tutorial} are established methods of this kind. Each is built
+for one kind of motion. A discrete DMP converges to a goal and a rhythmic DMP to a limit
+cycle; SEDS learns a globally stable point attractor and cannot learn a cycle. To have one
+robot reach a target and also draw a periodic motion, the designer chooses a kind of
+model for each task and writes the switch between them by hand. Deep imitation and
+reinforcement learning~\cite{levine2016end,kober2013reinforcement} learn more general
+policies, but they usually need far more data or trials than a few demonstrations.
+
+Reservoir computing offers another route~\cite{jaeger2001echo,maass2002real,lukosevicius2009reservoir}.
+An echo state network (ESN) is a recurrent network whose recurrent and input weights are
+random and fixed; only a linear readout from its state is trained, by linear regression.
+Training is thus cheap and has a unique solution. An ESN trained on a time series can
+reproduce the dynamics that generated it~\cite{jaeger2004harnessing}, and reservoirs have
+generated movements and robot motions~\cite{joshi2005movement,reinhart2009reaching,wyffels2009design}.
+In many of these studies the trained network generates the motion fed back its own
+output, or learns one kind of motion. We ask whether an ESN placed in the robot's
+feedback loop, fed the arm's measured posture, learns several kinds of motion from a few
+demonstrations, and what dynamical object it then learns.
+
+This paper studies that question on a simulated two-link planar arm. The ESN is the
+arm's reference generator: at each step of 10~ms it is fed the arm's measured joint angles
+and a one-hot context, and its output is the joint reference that a joint
+proportional-derivative (PD) tracker follows. The reservoir, the tracker, and the arm are
+then one dynamical system, and with the context held it is autonomous. We call an
+attractor of this system a \emph{closed-loop neural attractor learned from demonstration}:
+an attractor, such as a rest posture or a cycle, of the loop through the reservoir, the
+tracker, and the arm, whose readout was trained on demonstrations. It differs from the
+attractors of classic attractor networks~\cite{hopfield1982neural,amari1977dynamics,khona2022attractor},
+which are designed or stored in the recurrent weights. Here the reservoir is random and
+fixed, only the linear readout is trained, and the attractor exists only with the loop
+through the arm closed.
+
+The contributions of this paper are the following.
+\begin{itemize}
+\item \emph{One framework for four tasks.} An ESN is the reference generator of a
+  joint-PD-tracked arm. It is fed the arm's measured joint angles and a one-hot context
+  and trained by ridge regression on a few takes taught by hand. The same framework
+  learns a point attractor reached from anywhere tried (task R, reaching from many
+  starts), point attractors selected by the context (task T, target selection by
+  context), a limit cycle (task E, the ellipse), and a point attractor and a cycle in one
+  network (task S, reach and ellipse by context).
+\item \emph{An evaluation in simulation.} On a simulated two-link arm, the ESNs are run
+  from starts that no take starts from, spread over the workspace, under pushes of up to
+  four times a reference size, with the hand blocked, and with the context changed at
+  rest and on the way.
+\item \emph{An analysis of the closed-loop attractors.} We find the fixed points of each
+  closed loop and their stability, the Lyapunov exponents along the cycle, and the basins
+  over a grid of 1,620 rest postures for each context (11,340 runs in all). Treating the
+  context as a parameter shows that it switches between the taught attractors and does
+  not blend them.
+\item \emph{A comparison with DMPs and SEDS.} With one kind of model for all four tasks,
+  the ESN passes about as many runs as the discrete or rhythmic DMP or SEDS built for each
+  task. The exception is the reach of task S, where the ESN holds at the target from 43
+  of 45 starts and SEDS from 45. With fewer takes, the ESN of task R holds from more
+  unseen starts than either baseline, a trend shown on this task only.
+\end{itemize}
+
+The rest of the paper is organized as follows. Section~\ref{sec:related_work} reviews
+related work. Section~\ref{sec:method} describes the closed loop, the tasks, the
+training, and the evaluation. Section~\ref{sec:results} reports the runs of the four
+tasks and the comparison with the baselines. Section~\ref{sec:analysis} analyzes the
+closed-loop attractors. Section~\ref{sec:discussion} discusses the results and their
+limits, and Section~\ref{sec:conclusion} concludes the paper.

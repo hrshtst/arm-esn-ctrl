@@ -1,3 +1,288 @@
 \section{Method and Setup}
 \label{sec:method}
-To be written.
+This section describes the closed loop, the demonstrations, how the ESNs are trained and
+chosen, the scenarios they are tested in, and the baselines. All runs are in simulation.
+
+\subsection{The Closed Loop}
+\label{sec:method_loop}
+\input{figures/loop}
+
+\textbf{The arm.} The arm is a simulated two-link planar arm moving in a horizontal plane
+without gravity or joint friction. Its links are 0.5~m and 0.4~m long, with masses of
+0.5~kg and 0.4~kg, their centers of mass at their midpoints, and moments of inertia about
+them of 0.0125 and 0.0064~kg\,m$^2$. The joints have no limits, so the hand can go around
+the base either way. The arm is simulated every 2~ms by semi-implicit Euler integration.
+Its two joint angles $\bm{q}\in\mathbb{R}^2$ are measured without noise.
+
+\textbf{The tracker.} A joint PD controller makes the arm follow the reference
+$\bm{q}^{\mathrm{ref}}$. The reference is given every $\Delta = 10$~ms and is linear
+between two such instants $t_k = k\Delta$. The torque is computed at each instant and held
+for 10~ms (zero-order hold):
+\begin{equation}
+  \bm{\tau}_k = \bm{K}_p\bigl(\bm{q}^{\mathrm{ref}}_k - \bm{q}_k\bigr)
+  + \bm{K}_d\Bigl(\frac{\bm{q}^{\mathrm{ref}}_{k+1} - \bm{q}^{\mathrm{ref}}_k}{\Delta}
+  - \dot{\bm{q}}_k\Bigr).
+  \label{eq:pd}
+\end{equation}
+The tracker is thus given the reference's velocity over the coming period. The diagonal
+gains are set from each joint's inertia $M_{ii}$ at one fixed posture of the arm, near the
+target of the reaches: $K_{p,i} = M_{ii}\omega^2$ and $K_{d,i} = 2\zeta M_{ii}\omega$,
+with $\omega = 20$~rad/s and $\zeta = 0.4$. This gives
+$\bm{K}_p = \mathrm{diag}(74.96, 8.96)$~N\,m/rad and
+$\bm{K}_d = \mathrm{diag}(3.00, 0.358)$~N\,m\,s/rad. The same tracker and gains are used
+for every task and every reference generator.
+
+\textbf{The ESN as the reference generator.} At each instant $t_k$ the ESN receives the
+measured joint angles $\bm{q}_k$ and gives the posture the arm should have one period
+later. Each joint angle is normalized by the range it covers in the training takes,
+$\bm{u}(\bm{q}) = \bm{D}^{-1}(\bm{q} - \bm{m})$, with $\bm{m}$ the middle of each joint's
+range and $\bm{D}$ the diagonal of the half ranges, so that the takes span $[-1, 1]$. The
+reservoir of $N = 800$ leaky tanh neurons is updated as
+\begin{equation}
+  \bm{x}_{k+1} = (1-\alpha)\,\bm{x}_k + \alpha \tanh\!\bigl(
+    \bm{W}^{\mathrm{in}} [\bm{u}(\bm{q}_k); \bm{c}] + \bm{W}\bm{x}_k + \bm{b}\bigr),
+  \label{eq:esn}
+\end{equation}
+and the readout gives the reference,
+\begin{equation}
+  \bm{q}^{\mathrm{ref}}_{k+1} = \bm{p}(\bm{x}_{k+1})
+  = \bm{m} + \bm{D}\,\bm{W}^{\mathrm{out}} [\bm{x}_{k+1}; 1],
+  \label{eq:readout}
+\end{equation}
+so that $\bm{q}^{\mathrm{ref}}_k = \bm{p}(\bm{x}_k)$ in (\ref{eq:pd}) and the reference
+velocity is $(\bm{p}(\bm{x}_{k+1}) - \bm{p}(\bm{x}_k))/\Delta$. The posture
+$\bm{q}^{\mathrm{ref}}_{k+1}$ is computed at $t_k$ from $\bm{q}_k$.
+The recurrent weights $\bm{W}$ have a nonzero fraction of 0.05, drawn uniformly from
+$[-1, 1]$ and scaled to the spectral radius $\rho$. The bias $\bm{b}$ is drawn uniformly
+from $[-1, 1]$. The input weights $\bm{W}^{\mathrm{in}}$ of the joint angles are drawn
+uniformly from $[-\sigma, \sigma]$, with $\sigma$ the input scaling. The context
+$\bm{c}$ is a one-hot vector, one entry per target or task, for the ESNs that have one.
+Its input weights are drawn uniformly from $[-1, 1]$, whatever $\sigma$ is: the context
+has the scale 1, which was not searched. (In the code, every input weight is drawn from
+$[-\sigma, \sigma]$ and the context is fed in multiplied by $1/\sigma$, which gives the
+same product. For T, $\sigma = 1$, and for S, $\sigma = 0.22$.) Nothing else tells the ESN its task: it is given
+no target coordinates, no curve, and no phase. $\bm{W}^{\mathrm{in}}$, $\bm{W}$, and
+$\bm{b}$ are drawn from a seed and stay fixed. Only $\bm{W}^{\mathrm{out}}$, of size
+$2 \times 801$, is trained. The ESN feeds the measured angles, not its own output, back
+into the reservoir: this is the closed loop through the arm. We call the ESN fed its own
+output instead \emph{the ESN on its own}.
+
+\textbf{A run.} Before each run the reservoir is reset to $\bm{x} = \bm{0}$. For a
+warm-up of 1~s (100 steps) the arm is held at its start posture, and the ESN is driven by
+that posture and the run's first context. The task starts at $t = 0$, when the warm-up
+ends, and the first reference step goes from the start posture to the ESN's first
+output.
+
+\subsection{Demonstrations}
+\label{sec:method_demos}
+\input{figures/tasks}
+
+Every take was taught by hand in skelarm's recorder, an app that shows the simulated arm.
+The teacher drags the arm's tip with the mouse, and the joint angles follow by inverse
+kinematics. The joint angles are recorded at 100~Hz, filtered by a first-order low-pass
+filter at 2~Hz run forward and backward, and sampled every 10~ms. The ESNs and the
+baselines learn from these filtered takes. Fig.~\ref{fig:tasks} shows the taught hand
+paths. The four tasks are:
+\begin{itemize}
+\item \textbf{R, reaching from many starts:} one target at $(-0.6, 0.4)$~m, nine takes,
+  one from each of nine start postures whose hands lie on two rings around the base. The
+  takes last 13.3 to 24.3~s, and their hands start 0.22 to 1.44~m from the target. Two
+  takes go around the base clockwise and rest with joint~1 at $-246^\circ$, a whole turn
+  below the $114^\circ$ of the other seven: the same hand position.
+\item \textbf{T, target selection by context:} three targets, named by the context:
+  A at $(-0.6, 0.4)$~m, B at
+  $(0, 0.7)$~m, and C at $(0.45, 0.2)$~m, nine takes to each, 27 in all. The takes to
+  different targets start from about the same places, and six of them go from one target
+  to another, so that the start posture does not tell the target.
+\item \textbf{E, the ellipse:} the ellipse centered at $(-0.1, 0.55)$~m with semi-axes of
+  0.20~m and 0.12~m, gone around counterclockwise. One take of ten whole loops in
+  52.9~s, recorded with the ellipse drawn as a guide. The taught period, the median time
+  of the loops after the first, is 5.12~s. The filtered take is 10.3~mm RMS from the
+  ellipse, and no two loops are alike.
+\item \textbf{S, reach and ellipse by context:} R's nine takes with the context
+  \emph{reach} and E's take with the context \emph{ellipse}. No take goes from one task
+  to the other.
+\end{itemize}
+
+\subsection{Training and Choice of the ESNs}
+\label{sec:method_training}
+\textbf{Training.} Each ESN is trained by teacher forcing. The take's normalized joint
+angles are the input, each take with its context, and the target is the same take one
+step ahead. Each take runs from a reset reservoir, preceded by its first posture held for
+the 1~s warm-up, whose states are discarded. The states of all of a task's takes are
+concatenated, and one readout is fitted to them by ridge regression,
+\begin{equation}
+  \bm{W}^{\mathrm{out}} = \bm{Y}\bm{X}^{\top}\bigl(\bm{X}\bm{X}^{\top} + \beta\bm{I}\bigr)^{-1},
+  \label{eq:ridge}
+\end{equation}
+with $\bm{X}$ the columns $[\bm{x}_{k+1}; 1]$, $\bm{Y}$ the next normalized joint
+angles, and $\beta$ the ridge parameter. No noise is added in training.
+
+\textbf{Choice.} The hyperparameters $\alpha$, $\rho$, $\sigma$, $\beta$, and the seed
+were chosen for each task by a search scored on the simulated arm, with a rule fixed before
+its runs~\cite{lukosevicius2012practical}. A coarse search ran 108 settings with one
+reservoir each, over $\alpha \in \{0.01, 0.03, 0.1, 0.3\}$,
+$\rho \in \{0.9, 1.2, 1.5\}$, $\sigma \in \{0.1, 0.5, 2\}$, and
+$\beta \in \{10^{-4}, 10^{-2}, 1\}$. A fine search ran 81 settings around the best, each
+parameter at the best value and halfway to its coarse neighbors, with five reservoirs
+each. The 20 best fine settings were then run again from untaught starts as well
+(Section~\ref{sec:method_scenarios}). The chosen ESN is the typical seed of the best
+setting: of the seeds with the most runs that pass, the one whose median measure is
+nearest the setting's. A setting's score is how many of its runs pass, then the median
+detour ratio of the reaches (R, T) or the median curve RMS of the ellipse (E). For S the
+two measures are ranked separately and the worse of the two ranks decides. For R, the
+step with the untaught starts was added after the fine search had run, and before any run
+of that step. The searches ran without pushes, blocks, or changes of context. Each report
+also chose a second ESN, which this paper leaves out.
+Table~\ref{tab:esns} lists the four ESNs.
+
+\begin{table}[t]
+\caption{The four ESNs. Each has $N = 800$ neurons, a nonzero fraction of 0.05 in
+$\bm{W}$, a bias, a 1~s warm-up, and $\Delta = 10$~ms. T and S are given the one-hot
+context at the scale 1.}
+\label{tab:esns}
+\centering
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lcccccl}
+\toprule
+ESN & $\alpha$ & $\rho$ & $\sigma$ & $\beta$ & Seed & Takes (context) \\
+\midrule
+R & 0.055 & 1.2  & 1    & 1  & 4 & 9 reaches (none) \\
+T & 0.17  & 1.05 & 1    & 10 & 1 & 27 reaches (A, B, C) \\
+E & 0.055 & 1.05 & 0.5  & 10 & 1 & 1 ellipse, 10 loops (none) \\
+S & 0.17  & 1.65 & 0.22 & 10 & 4 & R's 9 and E's 1 (reach, ellipse) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Scenarios and Measures}
+\label{sec:method_scenarios}
+\textbf{Starts.} Three kinds of start posture are used, all with joint~2 positive.
+\emph{Taught} starts are where the takes start, or for the ellipse, eight postures with the
+hand on the ellipse at its angles $0^\circ, 45^\circ, \dots, 315^\circ$ (start 0 is the
+take's). \emph{Untaught} starts are 36 postures whose hands are spread evenly over the
+workspace, on three rings of 18, 12, and 6 hands at 0.78, 0.53, and 0.28~m from the base.
+The last step of each search ran from them, so they are not held out. \emph{Unseen} starts
+are those rings turned $15^\circ$ back. No search ran from them. None is nearer than
+0.09~m to an R take's start or 0.12~m to R's target.
+
+\textbf{Pushes and the block.} The pushes are three forces at the tip, each for 0.5~s:
+3~N at $10^\circ$ from the direction toward the target, 5~N at $80^\circ$, and 4~N at
+$-80^\circ$, the direction fixed for the run by its start. They are applied at these
+forces ($1\times$), at twice ($2\times$), and at four times ($4\times$). In R's runs the
+first two come where the take's hand is 18\% and 62\% of the way to the target, and the
+third at 15~s, on an arm that has mostly come to rest. In E's runs they come at 8.0,
+20.5, and 33.0~s, turned from the direction toward the ellipse's center. In the block, a
+stiff spring-damper (20{,}000~N/m, 100~N\,s/m) holds the tip where it is from 10 to 13~s
+and then lets go.
+
+\textbf{Changes of context.} For T, the context changes from each take's start, with its
+target's context, to each of the other two targets: at 16~s, when the hand rests at the
+first target, and at 4~s, while it is on its way. For S, the context changes from
+\emph{ellipse} to \emph{reach} at 16~s, from \emph{reach} to \emph{ellipse} at 20~s, and
+back and forth, to \emph{reach} at 16~s, \emph{ellipse} at 36~s, and \emph{reach} at
+76~s. Table~\ref{tab:scenarios} lists the scenarios.
+
+\textbf{Measures.} A run \emph{holds} if the hand arrives within 20~mm of the target its
+context names and stays within it for the 2~s after. Under pushes, a run passes if the
+hand arrives and is within 20~mm of the target when the run ends. A run \emph{cycles} if,
+over its last five taught periods (25.6~s), the hand's angle about the ellipse's center
+grows by four to six turns and the curve RMS, the RMS distance of the hand from the
+ellipse, is at most 20~mm. The period is the hand's mean loop time over the same window.
+The \emph{joining time} is the earliest time from which the RMS distance from the
+ellipse over every following taught period is at most 20~mm. The \emph{detour ratio} is
+the length of the hand's path until it arrives over the straight distance from its start
+to the target. After a change of context, the part of the run after the change is measured
+as a run of the new task that begins at the change. How a run starts is measured by the
+reference's fastest joint speed and the largest joint torque. The joint angles
+$114^\circ$ and $-246^\circ$ of joint~1 give the same hand position, and the measures,
+taken on the hand, count them as one target.
+
+\textbf{The replay.} The replay plays back by time the take that starts nearest the run's
+start in joint space, among the takes to the named target. For the ellipse it plays the
+take and repeats six of its loops without end. It is a reference that does not learn and
+does not read the arm. It does not follow a change of context.
+
+\begin{table*}[t]
+\caption{The scenarios. Run lengths are after the 1~s warm-up.}
+\label{tab:scenarios}
+\centering
+\begin{tabular}{llllp{4.3cm}}
+\toprule
+Task & Scenario & Starts & Run & A run passes if \\
+\midrule
+R & undisturbed & 9 taught, 36 unseen & 24~s & it holds \\
+  & pushes $1\times$, $2\times$, $4\times$ & 9 taught & 24~s and 60~s & it arrives and ends within 20~mm \\
+  & fewer takes (1, 3, 6, 9) & 36 unseen & 24~s & it holds \\
+T & undisturbed, each context & 27 taught, 36 unseen & 24~s & it holds at the named target \\
+  & change at rest (16~s) & 27 taught, to each other target & 40~s & it holds at the new target \\
+  & change on the way (4~s) & 27 taught, to each other target & 28~s & it holds at the new target \\
+E & undisturbed & 8 on the curve & 120~s & it cycles at the end \\
+  & undisturbed & 36 untaught & 60~s & it cycles at the end \\
+  & pushes $1\times$, $2\times$, $4\times$ & 8 on the curve & 80~s & it cycles at the end \\
+  & block (10 to 13~s) & 8 on the curve & 60~s & it cycles at the end \\
+S & ellipse alone & 8 on the curve, 36 untaught & 60~s & it cycles at the end \\
+  & reach alone & 9 taught, 36 unseen & 24~s & it holds \\
+  & to reach (16~s) & 8 on the curve & 40~s & it holds after the change \\
+  & to ellipse (20~s) & 9 taught & 60~s & it cycles at the end \\
+  & back and forth (16, 36, 76~s) & 8 on the curve & 100~s & it cycles before 76~s and holds after \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Baselines}
+\label{sec:method_baselines}
+Two standard methods of learning a motion from demonstration as a dynamical system take
+the ESN's place as the reference generator, with the same takes, tracker, starts,
+disturbances, and changes of context. Both are fitted in joint space, as the ESN is, and
+give the posture for the next 10~ms. During the warm-up they give the start posture.
+
+\textbf{Discrete DMP.} For the reaches we use the form of Hoffmann et
+al.~\cite{hoffmann2009biologically}, for each joint,
+\begin{equation}
+  \tau\dot{v} = K(g - y) - Dv - K(g - y_0)s + Kf(s), \quad \tau\dot{y} = v,
+  \label{eq:dmp}
+\end{equation}
+driven by the phase $s$ from $s = 1$. Its forcing term $f(s)$, a sum of $N_b$ Gaussians
+in $s$ weighted by $s$, is not scaled by $g - y_0$, so it suits starts on any side of the
+goal. One DMP is fitted to each take by least squares: $\tau$ is the take's length, $g$
+its last posture, $D = 2\sqrt{K}$, and the phase falls to 1\% at the take's end. A run
+uses the DMP of the take that starts nearest, from $y_0$ the start posture and $v = 0$.
+In variant (a), \emph{phase stopping}~\cite{ijspeert2002movement,ijspeert2013dynamical},
+the phase slows while the arm lags,
+$\tau\dot{s} = -\alpha_s s/(1 + \alpha_e\|\bm{q} - \bm{y}\|^2)$, and the DMP otherwise
+runs on its own state. In variant (b), \emph{state-fed}, $y$ and $v$ are set from the
+measured arm every 10~ms and the phase runs on. The rule fixed before the searches ran
+variant (b) only if variant (a) failed its search, which it did. On a change of target,
+the DMP of the new target's nearest take takes over from the reference's posture and
+velocity.
+
+\textbf{Rhythmic DMP.} For the ellipse we use the rhythmic form of Ijspeert et
+al.~\cite{ijspeert2013dynamical},
+$\tau\dot{z} = \alpha_z(\beta_z(g - y) - z) + f(\phi)$, $\tau\dot{y} = z$, with
+$\beta_z = \alpha_z/4$, $N_b$ von Mises basis functions in the phase $\phi$, and phase
+stopping, $\tau\dot{\phi} = 1/(1 + \alpha_e\|\bm{q} - \bm{y}\|^2)$. It is fitted to the
+take's taught loops, each resampled to the taught period, with
+$\tau = 5.12~\mathrm{s}/2\pi$. A run starts at the arm, at the phase of the loop's
+posture nearest the start.
+
+\textbf{SEDS.} For the reaches we use SEDS~\cite{khansari2011learning} in joint space:
+$\dot{\bm{q}} = \sum_k h_k(\bm{q})\bm{A}_k(\bm{q} - \bm{q}^*)$, a Gaussian mixture
+regression with $K$ components whose conditions make the target posture $\bm{q}^*$ its one
+globally asymptotically stable attractor. It is fed the measured joint angles, as the ESN
+is, and gives $\bm{q} + \Delta\dot{\bm{q}}$. SEDS has one attractor, so R's two takes that
+end at $-246^\circ$ are shifted a whole turn by hand. T has one model per target, chosen
+by the context. SEDS cannot learn the ellipse.
+
+\textbf{Searches and S.} Each baseline's settings were chosen by a small search with its
+task's score, from the taught and untaught starts, never the unseen ones. The chosen
+settings are $N_b = 30$, $K = 450$, $\alpha_e = 1000$ for R's DMP (a); $N_b = 10$,
+$K = 450$, $\alpha_e = 1000$ for T's; $N_b = 100$, $\alpha_z = 10$, $\alpha_e = 1000$ for
+the rhythmic DMP; $N_b = 100$, $K = 150$ and $N_b = 30$, $K = 450$ for R's and T's DMP
+(b); and $K = 6$ components for both SEDS. No setting of DMP (a) passed every search run
+on R or T; every setting of the rhythmic DMP passed E's. S's DMP has no search: it is R's
+discrete DMP under \emph{reach} and E's rhythmic DMP under \emph{ellipse}, with the switch
+between them written by hand: a change of context starts the other DMP from the
+reference's posture and velocity. S has no SEDS. The seven claims B1 to B7 of
+Section~\ref{sec:results_baselines}, each that the ESN passes in at least as many runs as
+each baseline, were fixed before the runs.

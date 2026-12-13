@@ -1,3 +1,217 @@
 \section{Closed-Loop Attractor Analysis}
 \label{sec:analysis}
-To be written.
+Section~\ref{sec:results} showed what the four ESNs do on the arm. This section reads
+each of them, with the arm in the loop, as one dynamical system and asks what it has
+learned: where it rests, whether the ellipse is an attracting cycle, from where each
+attractor is reached, what the arm changes against the ESN on its own, and what the
+context does between its taught values. The method and nine claims, A1 to A9, were fixed
+before the runs. Eight claims hold; A5 holds for E and fails for S.
+
+\subsection{The Closed-Loop Map}
+\label{sec:analysis_map}
+Sampled at the ESN's period $\Delta$, the reservoir, the tracker, and the arm form one
+discrete-time system with the state
+$\bm{z}_k = (\bm{x}_k, \bm{q}_k, \dot{\bm{q}}_k) \in \mathbb{R}^{N+4}$. Let
+$\bm{u}(\bm{q})$ be the joint angles normalized as the ESN's input, and
+$\bm{p}(\bm{x})$ the joint angles the readout $\bm{W}^{\mathrm{out}}$ gives from the
+state $\bm{x}$. With the context $\bm{c}$ held, one period is the map
+$\bm{z}_{k+1} = \bm{F}_{\bm{c}}(\bm{z}_k)$:
+\begin{align}
+  \bm{x}_{k+1} &= (1-\alpha)\,\bm{x}_k \nonumber\\
+    &\quad + \alpha \tanh\!\bigl(\bm{W}^{\mathrm{in}} [\bm{u}(\bm{q}_k); \bm{c}]
+    + \bm{W}\bm{x}_k + \bm{b}\bigr), \label{eq:map_reservoir}\\
+  \bm{\tau}_k &= \bm{K}_p \bigl(\bm{q}^{\mathrm{ref}}_k - \bm{q}_k\bigr)
+    + \bm{K}_d \bigl(\dot{\bm{q}}^{\mathrm{ref}}_k - \dot{\bm{q}}_k\bigr),
+    \label{eq:map_torque}\\
+  (\bm{q}_{k+1}, \dot{\bm{q}}_{k+1}) &= \bm{\Phi}(\bm{q}_k, \dot{\bm{q}}_k, \bm{\tau}_k),
+    \label{eq:map_arm}
+\end{align}
+where $\bm{b}$ is the reservoir's bias, $\bm{q}^{\mathrm{ref}}_k = \bm{p}(\bm{x}_k)$ is the
+reference, $\dot{\bm{q}}^{\mathrm{ref}}_k = (\bm{p}(\bm{x}_{k+1}) - \bm{p}(\bm{x}_k))/\Delta$
+its velocity over the period, $\bm{K}_p$ and $\bm{K}_d$ are the joint PD gains, and $\bm{\Phi}$ is the arm's motion over one period under the held torque, simulated in
+five steps of 2~ms. The torque is a function of the state, and joint PD keeps none of its
+own, so nothing else carries over from one period to the next.
+
+At rest the arm needs no torque in this plane without gravity, so a state with
+$\bm{q} = \bm{p}(\bm{x})$ and $\dot{\bm{q}} = \bm{0}$ is fixed if and only if $\bm{x}$ is
+a fixed point of the ESN fed its own output,
+$\bm{x} = \bm{G}_{\bm{c}}(\bm{x})$, where $\bm{G}_{\bm{c}}$ is (\ref{eq:map_reservoir})
+with $\bm{u}(\bm{q}_k)$ replaced by the readout's output. The fixed points of the closed
+loop are thus the ESN's own, the arm at rest at their postures; the arm changes only how
+they attract. We sought them by Newton's method on
+$\bm{G}_{\bm{c}}(\bm{x}) - \bm{x} = \bm{0}$, as fixed points of trained recurrent
+networks are sought in~\cite{sussillo2013opening}, from $2 \times 1{,}620$ reservoir
+states of each system: those at the start and at the end of the runs from rest described
+below. Iterates that reached within $10^{-6}$ of each other in the reservoir's state were
+counted as one fixed point. At each fixed point $\bm{z}^*$, the eigenvalues $\mu_i$ of
+the Jacobian $D\bm{F}_{\bm{c}}(\bm{z}^*)$, the reservoir's part computed analytically and
+the arm's by central differences, tell whether it attracts, $\max_i |\mu_i| < 1$, and how
+fast: the slowest mode decays with the time constant
+$T_{\mathrm{s}} = -\Delta / \ln \max_i |\mu_i|$~\cite{strogatz2015nonlinear}.
+
+Along the ellipse, the stability of the cycle is read from its Lyapunov exponents. We
+measured the ten largest by the QR method~\cite{strogatz2015nonlinear}: a basis of ten
+directions is carried along the run by the Jacobian of every step and made orthonormal by
+a QR decomposition, $\bm{Q}_{k+1}\bm{R}_{k+1} = D\bm{F}_{\bm{c}}(\bm{z}_k)\,\bm{Q}_k$, and
+the exponents are
+$\lambda_i = (K\Delta)^{-1} \sum_k \ln |(\bm{R}_k)_{ii}|$ over $K$ steps. The arm's angles
+and velocities are scaled to the units of the ESN's input before the decomposition; over
+a long run, the exponents do not depend on this scaling. The run starts from the take's
+own start on the curve; the basis is turned over the first 10~s without summing, and the
+sums are taken over the next 20 taught periods of 5.118~s. An exponent $\lambda$ means a
+small change grows as $e^{\lambda t}$. On an attracting cycle of a time-invariant map one
+exponent is zero, the shift along the cycle, and the others are negative.
+
+To see from where each attractor is reached, each of the seven pairs of an ESN and a
+context (R; T under A, B, C; E; S under reach and under ellipse) was run on the arm from
+rest at every posture of a grid: joint~1 from $-270^\circ$ to $170^\circ$ and joint~2
+from $-180^\circ$ to $170^\circ$, every $10^\circ$, which gives $45 \times 36 = 1{,}620$
+starts per pair and 11,340 runs of 60~s. The arm is held at its start through the ESN's
+1~s warm-up. Over all takes, joint~1 spans $-251^\circ$ to $174^\circ$, so the grid covers
+both windings of every taught posture. A run \emph{rests} at a target if, at its end, the
+hand is within $20$~mm of it and the joints move slower than $0.5^\circ$/s over the last
+second; it \emph{cycles} if, over its last five taught periods, the hand goes around the
+ellipse's center four to six times with a curve RMS of at most $20$~mm. The same
+analysis was repeated on the ESN on its own, fed its own output, to see what the arm
+changes.
+
+\subsection{Point Attractors}
+\label{sec:analysis_points}
+Table~\ref{tab:fixedpoints} lists the fixed points found, and Fig.~\ref{fig:attractors}
+shows their spectra. Each reach rests at an attracting fixed point at its target.
+R has two, one at each winding of joint~1, at $113.7^\circ$ and $-246.2^\circ$, with
+hands $3.2$ and $5.9$~mm from the target (claim A1 holds). Under each of the contexts A,
+B, and C, T has one attracting fixed point, $2.9$ to $3.5$~mm from the target the context
+names, and none within $20$~mm of either other target (A2 holds). S under the context
+reach has two, again one at each winding, $4.2$ and $5.7$~mm from the target (A3 holds).
+The two windings are one posture of the arm, but the ESN, fed the joint angles, tells
+them apart and learned a rest at each.
+
+The other fixed points are saddles. R's three lie $0.87$ to $1.14$~m from the target with
+joint~2 folded at $125^\circ$ to $158^\circ$; T's two under A lie beside each other,
+$0.54$~m from A; S's one under reach lies $0.64$~m from the target. No run of the grid
+ends at any of them. The slowest time constants at the attracting fixed points are
+$1.3$ to $2.8$~s with the arm. They set how slowly the hand settles at the end of a
+reach.
+
+\begin{table}[t]
+\caption{The fixed points of the closed loop found under each context, the arm at rest
+at their postures. Distance: the hand from the target (for T, the named target).
+$\max|\mu|$: the largest eigenvalue modulus with the arm; in parentheses, the number of
+unstable modes. $T_{\mathrm{s}}$: the slowest time constant with the arm and on the ESN's own. Rests:
+the grid's runs, of 1,620, that end at rest there.}
+\label{tab:fixedpoints}
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}llrrrr@{}}
+\toprule
+System & Posture (deg) & Distance & $\max|\mu|$ & $T_{\mathrm{s}}$ (s) & Rests\\
+\midrule
+R & $(113.7, 74.7)$ & 3.2~mm & 0.9924 & 1.31, 1.30 & 377\\
+R & $(-246.2, 75.2)$ & 5.9~mm & 0.9951 & 2.05, 2.10 & 1,243\\
+R & three others & 0.87--1.14~m & $>1$ (1--2) & & 0\\
+T, A & $(114.1, 74.4)$ & 2.9~mm & 0.9965 & 2.81, 3.06 & 1,620\\
+T, A & two others & 0.54~m & $>1$ (1--2) & & 0\\
+T, B & $(55.7, 78.4)$ & 3.4~mm & 0.9928 & 1.38, 1.49 & 1,620\\
+T, C & $(-24.0, 114.8)$ & 3.5~mm & 0.9930 & 1.42, 1.45 & 1,620\\
+E & $(56.8, 102.9)$ & inside & 1.0054 (2) & & 0\\
+S, reach & $(114.2, 74.5)$ & 4.2~mm & 0.9946 & 1.83, 1.62 & 1,002\\
+S, reach & $(-246.5, 75.2)$ & 5.7~mm & 0.9943 & 1.74, 1.67 & 618\\
+S, reach & $(-205.4, 152.0)$ & 0.64~m & 1.0057 (1) & & 0\\
+S, ellipse & $(51.4, 101.7)$ & inside & 1.0019 (2) & & 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\input{figures/attractors}
+
+\subsection{The Cycle}
+\label{sec:analysis_cycle}
+The ellipse has no resting point. E, and S under the context ellipse, each have a single
+fixed point, inside the ellipse, and it repels by a complex pair of unstable modes, which
+turn as they grow (claim A4 holds). This is the structure of a cycle around an unstable
+focus~\cite{strogatz2015nonlinear}.
+
+Along E's cycle, the largest Lyapunov exponent is $\lambda_1 = -0.001$~/s and the second
+$\lambda_2 = -0.880$~/s; the third and fourth are $-0.904$ and $-0.913$~/s. A shift along
+the cycle neither grows nor decays, and a change across it decays with a time constant of
+about $1/0.880 \approx 1.1$~s. The cycle attracts and its phase is neutral, and claim A5,
+$\lambda_2 < 0$ and $|\lambda_1| < |\lambda_2|/10$, holds for E with a ratio of $0.001$.
+For S under ellipse, the exponents are $-0.030$ and $-0.237$~/s, a ratio of $0.128$
+against the claim's $0.1$: A5 fails for S. Its slowest decay across the cycle, $0.237$~/s,
+is a time constant of $4.2$~s, and $\lambda_1$ is not small beside it. From the take's
+start, S's hand spirals onto the curve and is last more than $20$~mm from it at $17.4$~s,
+$7.4$~s into the counted periods; the measured window thus includes part of the approach.
+Whether $\lambda_1$ is nearer zero over a later window was not tested.
+
+The neutral phase accounts for the ellipse's behavior in Section~\ref{sec:results}. A push
+or a block shifts the hand along the cycle and nothing pulls it back to its old schedule,
+while a push off the cycle decays across it. The hand therefore rejoins the curve from
+where the arm is and goes on behind its undisturbed run: the system keeps the place, not
+the time.
+
+\subsection{Basins}
+\label{sec:analysis_basins}
+From every start of the grid, each system does its task (claims A6 to A9 hold). In all
+11,340 runs, R and S under reach rest at the target, T rests at the target its context
+names, and E and S under ellipse cycle. No run rests at a target its context does not
+name, and none ends doing neither. Within the grid, each attractor's basin is the whole
+workspace (Fig.~\ref{fig:attractors}). R and S under reach split it between the two
+windings, the border running through joint~1 at about $-90^\circ$ to $0^\circ$: R ends at
+$-246^\circ$ from 1,243 of the 1,620 starts (77\%), S from 618 (38\%).
+
+The median time after which a run stays at its target or on the curve is $6.5$ to
+$11.1$~s for the reaches and $2.4$ and $8.1$~s for E and for S under ellipse; the slowest
+reaches take $14.5$ to $31.7$~s. From far starts, the first moment costs a large torque.
+The median over the starts of each run's largest joint torque is $58.0$ to $113.5$~N\,m
+for the reaches, and $309.1$ and $254.9$~N\,m for E and for S under ellipse, with maxima
+up to $1{,}361.3$~N\,m. Nearly all of it comes in the first 10~ms, when the reference
+jumps from the held start to the ESN's first output, and it fades within about 0.5~s. It
+is largest for the ellipse, whose one take teaches nothing about how to reach the curve.
+
+\subsection{The Arm in the Loop and the ESN on Its Own}
+\label{sec:analysis_arm}
+No fixed point changes its stability with the arm: every one that attracts on its own
+attracts with the arm, and every unstable one keeps its number of unstable modes. The
+slowest time constants with the arm and on the ESN's own differ by at most 13\%
+(Table~\ref{tab:fixedpoints}), the largest difference being S's under reach, $1.83$
+against $1.62$~s. This holds also at T's and S's leak rate of $0.17$. On the cycle, the
+arm changes the exponents by $0.02$ to $0.11$~/s: E's on its own are $-0.0013$ and
+$-0.776$~/s, and S's $-0.009$ and $-0.214$~/s. Each ESN on its own also cycles, but
+farther from the taught ellipse, with curve RMS of $12.0$ and $17.9$~mm against $5.1$ and
+$4.1$~mm with the arm. At these four settings, the closed-loop attractors are the ESN's
+own to within 13\% in their slowest rates, and the arm in the loop brings the cycle nearer
+the taught curve.
+
+\subsection{The Context as a Parameter}
+\label{sec:analysis_context}
+The context was moved in 20 equal steps along a straight line between two taught values,
+$\bm{c}(s) = (1-s)\,\bm{c}_0 + s\,\bm{c}_1$ with $s = 0, 0.05, \ldots, 1$, and held at each
+step. At each step the fixed point was continued by Newton's method from the step before,
+and the arm was run for 60~s from where the previous step's run ended. The lines were S
+from reach to ellipse and back, and T from A to B, B to C, and C to A
+(Fig.~\ref{fig:context}).
+
+The context switches between the taught attractors and does not blend them. At every
+intermediate step of the five lines, the run ends doing neither: the arm rests, mostly
+at a fixed point that attracts, at postures no take reaches, $0.17$ to $1.5$~m from every
+target, many with joint~2 beyond $180^\circ$. T's rest jumps; no line moves it from one
+target to the next. From A to B, the rest leaves A at the first step, $s = 0.05$, and sits
+near $(0.6, 0.65)$~m, beside neither target, until B's own context. From B to C, B's fixed
+point loses its stability at $s = 0.10$. S cycles only at the context ellipse itself: from
+reach to ellipse the arm rests, at $s = 0.85$ to $0.95$ inside the ellipse, $15$ to
+$67$~mm RMS from it, and from ellipse to reach the cycle ends at the first step. S's two
+directions end at the same postures at many steps, so the rest is set by the context and
+seldom by where the arm came from. The continued fixed point does not follow a single
+branch: it is often another one than the run ends at, and at $s = 0.90$ on S's line
+Newton's method found none. A context is thus a label for a taught attractor, not a
+coordinate along which the attractor moves.
+
+\input{figures/context}
+
+The analysis has limits. It covers one reservoir per task, one tracker, and one
+simulated arm without gravity, noise, or joint limits. The fixed points are those that
+Newton's method found from the runs' states, and others may exist, although the grid's
+runs found no attractor that they miss. It compares the closed loop with the ESN on its
+own, not with the replay.
