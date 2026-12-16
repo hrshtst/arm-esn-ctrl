@@ -1,14 +1,26 @@
-Learning motions from a few demonstrations usually needs a model for each kind of motion: a point attractor for a reach, a limit cycle for a periodic motion, and a switch
-written by hand between them. We study one recurrent network that learns every kind. An echo
-state network, a fixed random reservoir with a linear readout trained by ridge regression,
-generates the joint reference of a simulated two-link arm tracked by a joint
-proportional--derivative controller, and is fed the arm's measured joint angles and a one-hot
-context. With the loop closed through the arm, network and arm form one dynamical system whose
-attractors are learned from demonstration. From a few hand-taught takes, it learned a reach to one target from starts across the workspace, three targets selected by
-context, an ellipse, and a reach and the ellipse in one network. The arm reached or cycled
-from unseen starts, after pushes, after its hand was held, and after changes of context at rest and on the way. An analysis of the closed loop
-found an attracting fixed point at each taught target, an attracting cycle with a neutral
-phase for the ellipse, and a context that switches between taught attractors without
-blending them. Against dynamic movement primitives and the stable estimator of dynamical
-systems, each built for one kind of motion, the network passed about as many runs on every
-task, with one exception, using one kind of model for all four tasks.
+Learning purposeful motions from a few demonstrations usually requires a model per kind of motion,
+e.g., a point attractor for reaching and a limit cycle for periodic motion,
+and a hand-written switch between them.
+The proposed reservoir computing framework learns both kinds with one type of model.
+An echo state network,
+a fixed random recurrent network with a linear readout trained by ridge regression,
+generates the joint reference of a simulated two-link arm under proportional--derivative control
+from the arm's measured joint angles and a task context.
+Tuned per task and trained on hand-taught demonstrations,
+the network learned four tasks:
+reaching a target from across the workspace,
+reaching one of three targets by context,
+tracing an ellipse,
+and switching between reaching and tracing by context in one network.
+Because the reference follows the measured posture, not a schedule,
+the arm reached the target or joined the ellipse from unseen starts
+and after pushes, a held hand, and context changes.
+Analyzed as one closed loop, the network and arm dynamics had the attractors the demonstrations implied,
+here called closed-loop neural attractors learned from demonstration:
+an attracting fixed point at each target
+and an attracting cycle with neutral phase along the ellipse,
+between which the context switches without blending them.
+Against dynamic movement primitives and the stable estimator of dynamical systems,
+each built for one kind of motion,
+the network succeeded about as often on every task but one,
+and more often with a single demonstration on the one task tested.
