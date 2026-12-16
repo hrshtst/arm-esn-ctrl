@@ -18,8 +18,8 @@ figures: ## Remake the figures in figures/ from the runs (needs the storage root
 	$(PYTHON) figures/make_figures.py
 
 check: pdf ## Build and list undefined references and citations, and overfull boxes in the text
-	@grep -E "undefined|Overfull|Citation" build/$(MAIN).log | grep -v "while .output is active" \
-		|| echo "No undefined references or overfull boxes (the class's header box is left out)."
+	@grep -E "undefined|Overfull|Citation" build/$(MAIN).log | grep -v -e "while .output is active" -e "Font shape" \
+		|| echo "No undefined references or overfull boxes (the class's header box and its slanted-font substitution are left out)."
 
 count: ## Count the words of the text (needs texcount)
 	texcount -inc -total -sum $(MAIN).tex
